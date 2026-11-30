@@ -130,30 +130,54 @@
     <!-- Main Stage -->
     <main class="w-full max-w-6xl my-6 flex flex-col items-center">
         
-        <!-- Timer & Seconds Setting -->
-        <div class="w-full max-w-2xl bg-slate-900/70 backdrop-blur-md border-2 border-indigo-400/30 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-white shadow-xl">
-            <div class="flex items-center gap-3">
-                <i class="fa-solid fa-stopwatch text-amber-400 text-2xl"></i>
-                <div>
-                    <label for="timeSetting" class="text-sm font-bold text-indigo-200 block">Timer (Seconds)</label>
-                    <div class="flex items-center gap-2 mt-1">
-                        <input type="number" id="timeSetting" min="3" max="120" value="15" 
-                               class="w-20 bg-slate-800 border border-indigo-400/50 rounded-lg px-2.5 py-1 text-center font-bold text-amber-300 text-lg focus:outline-none focus:border-amber-400">
-                        <span class="text-xs text-slate-300">sec to speak</span>
+        <!-- Grade/Unit Selector & Timer Bar -->
+        <div class="w-full max-w-5xl bg-slate-900/75 backdrop-blur-md border-2 border-indigo-400/30 rounded-2xl p-4 mb-6 flex flex-col lg:flex-row items-center justify-between gap-4 text-white shadow-xl">
+            
+            <!-- Grade & Unit Selector -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 w-full lg:w-auto">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-amber-400 text-xl"></i>
+                    <div>
+                        <label for="mainSemesterSelect" class="text-[11px] font-bold text-indigo-200 block uppercase">Grade</label>
+                        <select id="mainSemesterSelect" onchange="handleMainSemesterChange(this.value)"
+                                class="bg-slate-800 border border-indigo-400/50 rounded-xl px-3 py-1.5 font-bold text-amber-300 text-sm sm:text-base focus:outline-none focus:border-amber-400 cursor-pointer">
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-emerald-400 text-xl"></i>
+                    <div>
+                        <label for="mainUnitSelect" class="text-[11px] font-bold text-indigo-200 block uppercase">Unit</label>
+                        <select id="mainUnitSelect" onchange="handleMainUnitChange(this.value)"
+                                class="bg-slate-800 border border-indigo-400/50 rounded-xl px-3 py-1.5 font-bold text-emerald-300 text-sm sm:text-base focus:outline-none focus:border-emerald-400 cursor-pointer max-w-[200px] sm:max-w-[240px]">
+                        </select>
                     </div>
                 </div>
             </div>
 
-            <!-- Countdown Display -->
-            <div class="flex items-center gap-4">
-                <div id="timerDisplayBox" class="bg-slate-950 px-6 py-2 rounded-xl border border-slate-700 flex items-center gap-3 min-w-[160px] justify-center transition-colors duration-300">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">TIME LEFT</span>
-                    <span id="timerDisplay" class="text-3xl md:text-4xl font-black text-emerald-400 tabular-nums">15</span>
-                    <span class="text-sm font-bold text-slate-400">s</span>
+            <!-- Timer & Seconds Setting -->
+            <div class="flex flex-wrap items-center justify-center gap-4 w-full lg:w-auto border-t lg:border-t-0 pt-3 lg:pt-0 border-white/10">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-stopwatch text-amber-400 text-xl"></i>
+                    <div>
+                        <label for="timeSetting" class="text-[11px] font-bold text-indigo-200 block uppercase">Timer (Sec)</label>
+                        <input type="number" id="timeSetting" min="3" max="120" value="15" 
+                               class="w-16 bg-slate-800 border border-indigo-400/50 rounded-lg px-2 py-1 text-center font-bold text-amber-300 text-base focus:outline-none focus:border-amber-400">
+                    </div>
                 </div>
-                <button type="button" id="pauseTimerBtn" onclick="togglePauseTimer()" class="hidden bg-slate-700 hover:bg-slate-600 text-white p-3 rounded-xl transition" title="Pause / Resume">
-                    <i id="pauseIcon" class="fa-solid fa-pause"></i>
-                </button>
+
+                <!-- Countdown Display -->
+                <div class="flex items-center gap-3">
+                    <div id="timerDisplayBox" class="bg-slate-950 px-5 py-1.5 rounded-xl border border-slate-700 flex items-center gap-2.5 min-w-[145px] justify-center transition-colors duration-300">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">TIME</span>
+                        <span id="timerDisplay" class="text-3xl font-black text-emerald-400 tabular-nums">15</span>
+                        <span class="text-sm font-bold text-slate-400">s</span>
+                    </div>
+                    <button type="button" id="pauseTimerBtn" onclick="togglePauseTimer()" class="hidden bg-slate-700 hover:bg-slate-600 text-white p-2.5 rounded-xl transition" title="Pause / Resume">
+                        <i id="pauseIcon" class="fa-solid fa-pause"></i>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -263,6 +287,24 @@
                 <button type="button" onclick="closeSettingsModal()" class="text-indigo-200 hover:text-white p-2 rounded-lg transition">
                     <i class="fa-solid fa-xmark text-2xl"></i>
                 </button>
+            </div>
+
+            <!-- Modal Semester & Unit Selector Bar -->
+            <div class="bg-indigo-50 border-b border-indigo-100 px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-indigo-900 uppercase">Grade:</span>
+                        <select id="modalSemesterSelect" onchange="handleModalSemesterChange(this.value)"
+                                class="bg-white border border-indigo-300 rounded-xl px-3 py-1.5 text-sm font-bold text-indigo-800 focus:outline-none focus:border-indigo-500">
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-indigo-900 uppercase">Unit:</span>
+                        <select id="modalUnitSelect" onchange="handleModalUnitChange(this.value)"
+                                class="bg-white border border-indigo-300 rounded-xl px-3 py-1.5 text-sm font-bold text-emerald-700 focus:outline-none focus:border-emerald-500">
+                        </select>
+                    </div>
+                </div>
             </div>
 
             <!-- Tabs -->
@@ -405,56 +447,186 @@
 
     <script>
         // ==========================================
-        // 1. State & EFL Elementary Default Data
+        // 1. State & 8 Semesters (Grade 3-1 ~ 6-2) Default Data
         // ==========================================
         const ADMIN_PASS = 'lmps0309';
         let isAdminUnlocked = false;
         let pendingTabIndex = 0;
 
-        const DEFAULT_DATA = {
-            reels: [
-                {
-                    items: [
-                        { id: 'r1_1', type: 'text', content: 'I' },
-                        { id: 'r1_2', type: 'text', content: 'You' },
-                        { id: 'r1_3', type: 'text', content: 'He' },
-                        { id: 'r1_4', type: 'text', content: 'She' },
-                        { id: 'r1_5', type: 'text', content: 'We' },
-                        { id: 'r1_6', type: 'text', content: 'They' }
-                    ]
-                },
-                {
-                    items: [
-                        { id: 'r2_1', type: 'text', content: 'like' },
-                        { id: 'r2_2', type: 'text', content: 'can' },
-                        { id: 'r2_3', type: 'text', content: 'want' },
-                        { id: 'r2_4', type: 'text', content: 'have' },
-                        { id: 'r2_5', type: 'text', content: 'see' },
-                        { id: 'r2_6', type: 'text', content: 'love' }
-                    ]
-                },
-                {
-                    items: [
-                        { id: 'r3_1', type: 'text', content: 'apples' },
-                        { id: 'r3_2', type: 'text', content: 'dogs' },
-                        { id: 'r3_3', type: 'text', content: 'swim' },
-                        { id: 'r3_4', type: 'text', content: 'play soccer' },
-                        { id: 'r3_5', type: 'text', content: 'ice cream' },
-                        { id: 'r3_6', type: 'text', content: 'a red bike' }
-                    ]
-                }
-            ],
-            gallery: []
-        };
+        const SEMESTERS_META = [
+            { id: '3-1', label: 'Grade 3-1 (三上)' },
+            { id: '3-2', label: 'Grade 3-2 (三下)' },
+            { id: '4-1', label: 'Grade 4-1 (四上)' },
+            { id: '4-2', label: 'Grade 4-2 (四下)' },
+            { id: '5-1', label: 'Grade 5-1 (五上)' },
+            { id: '5-2', label: 'Grade 5-2 (五下)' },
+            { id: '6-1', label: 'Grade 6-1 (六上)' },
+            { id: '6-2', label: 'Grade 6-2 (六下)' }
+        ];
 
-        let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        function createUnit(id, name, b1, b2, b3) {
+            return {
+                id,
+                name,
+                reels: [
+                    { items: b1.map((t, i) => ({ id: `${id}_1_${i}`, type: 'text', content: t })) },
+                    { items: b2.map((t, i) => ({ id: `${id}_2_${i}`, type: 'text', content: t })) },
+                    { items: b3.map((t, i) => ({ id: `${id}_3_${i}`, type: 'text', content: t })) }
+                ]
+            };
+        }
+
+        function buildDefaultData() {
+            return {
+                semesters: {
+                    '3-1': [
+                        createUnit('3-1_u1', 'Unit 1: Greetings & Names', ['Hello!', 'Hi!', 'Good morning!'], ['I am', 'My name is', 'You are'], ['Amy', 'Tom', 'Dino', 'Owen']),
+                        createUnit('3-1_u2', 'Unit 2: Numbers & Age', ['I', 'You', 'He', 'She'], ['am', 'is', 'are'], ['seven', 'eight', 'nine', 'ten']),
+                        createUnit('3-1_u3', 'Unit 3: Colors', ['It', 'This', 'That'], ['is', 'is not'], ['red', 'blue', 'yellow', 'green']),
+                        createUnit('3-1_u4', 'Unit 4: School Things', ['It is', 'This is', 'Is it'], ['a', 'my', 'your'], ['book', 'pen', 'ruler', 'bag'])
+                    ],
+                    '3-2': [
+                        createUnit('3-2_u1', 'Unit 1: Family', ['He', 'She', 'This'], ['is my', 'is your'], ['father', 'mother', 'brother', 'sister']),
+                        createUnit('3-2_u2', 'Unit 2: Animals', ['Look! It is', 'I see', 'Is it'], ['a', 'a big', 'a small'], ['dog', 'cat', 'bird', 'rabbit']),
+                        createUnit('3-2_u3', 'Unit 3: Feelings', ['I', 'He', 'She', 'We'], ['am', 'is', 'are'], ['happy', 'sad', 'tall', 'short']),
+                        createUnit('3-2_u4', 'Unit 4: Actions', ['I', 'You', 'He', 'She'], ['can', 'cannot'], ['sing', 'dance', 'swim', 'draw'])
+                    ],
+                    '4-1': [
+                        createUnit('4-1_u1', 'Unit 1: Time', ['It', 'Look! It'], ['is'], ['seven o’clock', 'eight thirty', 'ten fifteen', 'twelve o’clock']),
+                        createUnit('4-1_u2', 'Unit 2: Daily Actions', ['I', 'He', 'She', 'They'], ['am', 'is', 'are'], ['reading', 'writing', 'sleeping', 'eating']),
+                        createUnit('4-1_u3', 'Unit 3: Places at Home', ['Dad', 'Mom', 'My sister'], ['is in the'], ['living room', 'bedroom', 'kitchen', 'bathroom']),
+                        createUnit('4-1_u4', 'Unit 4: Food & Drinks', ['I', 'We', 'They'], ['want', 'like'], ['apples', 'bananas', 'milk', 'juice'])
+                    ],
+                    '4-2': [
+                        createUnit('4-2_u1', 'Unit 1: Weather', ['It', 'Today'], ['is'], ['sunny', 'rainy', 'cloudy', 'windy']),
+                        createUnit('4-2_u2', 'Unit 2: Clothes', ['I', 'He', 'She'], ['am wearing', 'is wearing'], ['a T-shirt', 'a jacket', 'shorts', 'a dress']),
+                        createUnit('4-2_u3', 'Unit 3: Locations', ['The cat', 'My ball', 'The box'], ['is'], ['on the desk', 'under the chair', 'in the bag', 'by the door']),
+                        createUnit('4-2_u4', 'Unit 4: Numbers 20-50', ['There are', 'I have', 'We see'], ['twenty', 'thirty', 'forty', 'fifty'], ['stars', 'books', 'pencils', 'toys'])
+                    ],
+                    '5-1': [
+                        createUnit('5-1_u1', 'Unit 1: Days of the Week', ['Today', 'Tomorrow'], ['is'], ['Monday', 'Wednesday', 'Friday', 'Sunday']),
+                        createUnit('5-1_u2', 'Unit 2: School Subjects', ['I', 'He', 'She', 'We'], ['like', 'likes'], ['English', 'math', 'PE', 'music', 'art']),
+                        createUnit('5-1_u3', 'Unit 3: Food & Meals', ['I', 'He', 'She'], ['want', 'wants'], ['noodles', 'rice', 'pizza', 'a hamburger']),
+                        createUnit('5-1_u4', 'Unit 4: Feelings & Needs', ['I', 'He', 'She', 'They'], ['am', 'is', 'are'], ['hungry', 'thirsty', 'tired', 'excited'])
+                    ],
+                    '5-2': [
+                        createUnit('5-2_u1', 'Unit 1: Countries', ['I', 'He', 'She', 'They'], ['am from', 'is from', 'are from'], ['Taiwan', 'Japan', 'the USA', 'the UK']),
+                        createUnit('5-2_u2', 'Unit 2: Daily Routines', ['I', 'He', 'She'], ['get up', 'gets up', 'go to school', 'goes to bed'], ['at 6:30', 'at 7:00', 'at 8:15', 'at 9:30']),
+                        createUnit('5-2_u3', 'Unit 3: After School', ['I', 'He', 'She', 'We'], ['go', 'goes'], ['jogging', 'swimming', 'shopping', 'biking']),
+                        createUnit('5-2_u4', 'Unit 4: Pain & Sickness', ['I', 'He', 'She'], ['have', 'has'], ['a headache', 'a toothache', 'a fever', 'a cold'])
+                    ],
+                    '6-1': [
+                        createUnit('6-1_u1', 'Unit 1: Transportation', ['I', 'He', 'She', 'We'], ['go to school', 'goes to school'], ['by bus', 'by MRT', 'by bike', 'on foot']),
+                        createUnit('6-1_u2', 'Unit 2: Places in Town', ['I', 'He', 'She', 'They'], ['am going to', 'is going to', 'are going to'], ['the park', 'the library', 'the supermarket', 'the zoo']),
+                        createUnit('6-1_u3', 'Unit 3: Seasons & Weather', ['In spring', 'In summer', 'In fall', 'In winter'], ['it is'], ['warm and sunny', 'hot and rainy', 'cool and windy', 'cold']),
+                        createUnit('6-1_u4', 'Unit 4: Hobbies', ['I', 'He', 'She', 'We'], ['like', 'likes'], ['playing basketball', 'listening to music', 'watching TV', 'reading books'])
+                    ],
+                    '6-2': [
+                        createUnit('6-2_u1', 'Unit 1: Past Activities', ['I', 'He', 'She', 'We'], ['was', 'were'], ['at home', 'at the beach', 'in Taipei', 'at the museum']),
+                        createUnit('6-2_u2', 'Unit 2: Yesterday Actions', ['Yesterday I', 'Yesterday he', 'Yesterday she'], ['watched', 'played', 'visited', 'cleaned'], ['a movie', 'baseball', 'my grandma', 'my room']),
+                        createUnit('6-2_u3', 'Unit 3: Future Plans', ['I', 'He', 'She', 'We'], ['will', 'am going to', 'is going to'], ['take a trip', 'go camping', 'study English', 'visit friends']),
+                        createUnit('6-2_u4', 'Unit 4: Dream Jobs', ['I', 'He', 'She'], ['want to be', 'wants to be'], ['a teacher', 'a doctor', 'a singer', 'an artist'])
+                    ]
+                },
+                gallery: []
+            };
+        }
+
+        let appData = buildDefaultData();
+        let currentSemesterId = '3-1';
+        let currentUnitIndex = 0;
         let activeTab = 0;
+
         let isSpinning = false;
         let timerInterval = null;
         let timeLeft = 15;
         let isTimerPaused = false;
         let soundEnabled = true;
         let scores = { pass: 0, retry: 0 };
+
+        function buildDefaultData() {
+            return {
+                semesters: {
+                    '3-1': [
+                        createUnit('3-1_u1', 'U1', ['Hello!', 'Hi!', 'Good morning!'], ['I am', 'My name is', 'You are'], ['Amy', 'Tom', 'Dino', 'Owen']),
+                        createUnit('3-1_u2', 'U2', ['I', 'You', 'He', 'She'], ['am', 'is', 'are'], ['seven', 'eight', 'nine', 'ten']),
+                        createUnit('3-1_r1', 'R1', ['Hello!', 'I', 'You'], ['am', 'are', 'is'], ['Amy', 'seven', 'eight']),
+                        createUnit('3-1_u3', 'U3', ['It', 'This', 'That'], ['is', 'is not'], ['red', 'blue', 'yellow', 'green']),
+                        createUnit('3-1_u4', 'U4', ['It is', 'This is', 'Is it'], ['a', 'my', 'your'], ['book', 'pen', 'ruler', 'bag']),
+                        createUnit('3-1_r2', 'R2', ['It', 'This', 'That'], ['is', 'is a'], ['red pen', 'blue book', 'yellow bag'])
+                    ],
+                    '3-2': [
+                        createUnit('3-2_u1', 'U1', ['He', 'She', 'This'], ['is my', 'is your'], ['father', 'mother', 'brother', 'sister']),
+                        createUnit('3-2_u2', 'U2', ['Look! It is', 'I see', 'Is it'], ['a', 'a big', 'a small'], ['dog', 'cat', 'bird', 'rabbit']),
+                        createUnit('3-2_r1', 'R1', ['My brother', 'My sister', 'He', 'She'], ['sees', 'has', 'likes'], ['a dog', 'a cat', 'a rabbit']),
+                        createUnit('3-2_u3', 'U3', ['I', 'He', 'She', 'We'], ['am', 'is', 'are'], ['happy', 'sad', 'tall', 'short']),
+                        createUnit('3-2_u4', 'U4', ['I', 'You', 'He', 'She'], ['can', 'cannot'], ['sing', 'dance', 'swim', 'draw']),
+                        createUnit('3-2_r2', 'R2', ['He', 'She', 'I'], ['can', 'cannot'], ['sing and dance', 'swim', 'draw'])
+                    ],
+                    '4-1': [
+                        createUnit('4-1_u1', 'U1', ['It', 'Look! It'], ['is'], ['seven o’clock', 'eight thirty', 'ten fifteen', 'twelve o’clock']),
+                        createUnit('4-1_u2', 'U2', ['I', 'He', 'She', 'They'], ['am', 'is', 'are'], ['reading', 'writing', 'sleeping', 'eating']),
+                        createUnit('4-1_r1', 'R1', ['I', 'He', 'She'], ['am', 'is'], ['reading at 7:00', 'eating at 12:00', 'sleeping at 9:30']),
+                        createUnit('4-1_u3', 'U3', ['Dad', 'Mom', 'My sister'], ['is in the'], ['living room', 'bedroom', 'kitchen', 'bathroom']),
+                        createUnit('4-1_u4', 'U4', ['I', 'We', 'They'], ['want', 'like'], ['apples', 'bananas', 'milk', 'juice']),
+                        createUnit('4-1_r2', 'R2', ['Dad', 'Mom', 'He', 'She'], ['wants', 'likes'], ['apples in the kitchen', 'milk', 'juice'])
+                    ],
+                    '4-2': [
+                        createUnit('4-2_u1', 'U1', ['It', 'Today'], ['is'], ['sunny', 'rainy', 'cloudy', 'windy']),
+                        createUnit('4-2_u2', 'U2', ['I', 'He', 'She'], ['am wearing', 'is wearing'], ['a T-shirt', 'a jacket', 'shorts', 'a dress']),
+                        createUnit('4-2_r1', 'R1', ['It is sunny.', 'It is rainy.', 'Today'], ['I am wearing', 'he is wearing'], ['a T-shirt', 'a jacket', 'a dress']),
+                        createUnit('4-2_u3', 'U3', ['The cat', 'My ball', 'The box'], ['is'], ['on the desk', 'under the chair', 'in the bag', 'by the door']),
+                        createUnit('4-2_u4', 'U4', ['There are', 'I have', 'We see'], ['twenty', 'thirty', 'forty', 'fifty'], ['stars', 'books', 'pencils', 'toys']),
+                        createUnit('4-2_r2', 'R2', ['There are'], ['twenty books', 'thirty pencils', 'forty toys'], ['on the desk', 'under the chair', 'in the bag'])
+                    ],
+                    '5-1': [
+                        createUnit('5-1_u1', 'U1', ['Today', 'Tomorrow'], ['is'], ['Monday', 'Wednesday', 'Friday', 'Sunday']),
+                        createUnit('5-1_u2', 'U2', ['I', 'He', 'She', 'We'], ['like', 'likes'], ['English', 'math', 'PE', 'music', 'art']),
+                        createUnit('5-1_r1', 'R1', ['On Monday,', 'On Friday,', 'Today'], ['I like', 'he likes', 'she likes'], ['English', 'PE', 'music']),
+                        createUnit('5-1_u3', 'U3', ['I', 'He', 'She'], ['want', 'wants'], ['noodles', 'rice', 'pizza', 'a hamburger']),
+                        createUnit('5-1_u4', 'U4', ['I', 'He', 'She', 'They'], ['am', 'is', 'are'], ['hungry', 'thirsty', 'tired', 'excited']),
+                        createUnit('5-1_r2', 'R2', ['I am hungry.', 'He is hungry.', 'She is thirsty.'], ['I want', 'He wants', 'She wants'], ['noodles', 'pizza', 'juice'])
+                    ],
+                    '5-2': [
+                        createUnit('5-2_u1', 'U1', ['I', 'He', 'She', 'They'], ['am from', 'is from', 'are from'], ['Taiwan', 'Japan', 'the USA', 'the UK']),
+                        createUnit('5-2_u2', 'U2', ['I', 'He', 'She'], ['get up', 'gets up', 'go to school', 'goes to bed'], ['at 6:30', 'at 7:00', 'at 8:15', 'at 9:30']),
+                        createUnit('5-2_r1', 'R1', ['He is from Taiwan.', 'She is from Japan.', 'I'], ['get up', 'gets up'], ['at 6:30', 'at 7:00', 'at 7:30']),
+                        createUnit('5-2_u3', 'U3', ['I', 'He', 'She', 'We'], ['go', 'goes'], ['jogging', 'swimming', 'shopping', 'biking']),
+                        createUnit('5-2_u4', 'U4', ['I', 'He', 'She'], ['have', 'has'], ['a headache', 'a toothache', 'a fever', 'a cold']),
+                        createUnit('5-2_r2', 'R2', ['I', 'He', 'She'], ['have', 'has', 'cannot go'], ['a fever', 'a cold', 'swimming'])
+                    ],
+                    '6-1': [
+                        createUnit('6-1_u1', 'U1', ['I', 'He', 'She', 'We'], ['go to school', 'goes to school'], ['by bus', 'by MRT', 'by bike', 'on foot']),
+                        createUnit('6-1_u2', 'U2', ['I', 'He', 'She', 'They'], ['am going to', 'is going to', 'are going to'], ['the park', 'the library', 'the supermarket', 'the zoo']),
+                        createUnit('6-1_r1', 'R1', ['I', 'He', 'She'], ['am going to the park', 'is going to the zoo'], ['by bus', 'by MRT', 'by bike']),
+                        createUnit('6-1_u3', 'U3', ['In spring', 'In summer', 'In fall', 'In winter'], ['it is'], ['warm and sunny', 'hot and rainy', 'cool and windy', 'cold']),
+                        createUnit('6-1_u4', 'U4', ['I', 'He', 'She', 'We'], ['like', 'likes'], ['playing basketball', 'listening to music', 'watching TV', 'reading books']),
+                        createUnit('6-1_r2', 'R2', ['In summer,', 'In winter,', 'On weekends,'], ['I like', 'he likes', 'she likes'], ['playing basketball', 'reading books', 'watching TV'])
+                    ],
+                    '6-2': [
+                        createUnit('6-2_u1', 'U1', ['I', 'He', 'She', 'We'], ['was', 'were'], ['at home', 'at the beach', 'in Taipei', 'at the museum']),
+                        createUnit('6-2_u2', 'U2', ['Yesterday I', 'Yesterday he', 'Yesterday she'], ['watched', 'played', 'visited', 'cleaned'], ['a movie', 'baseball', 'my grandma', 'my room']),
+                        createUnit('6-2_r1', 'R1', ['Yesterday', 'Last Sunday'], ['I was at home and', 'he was at the park and'], ['watched a movie', 'played baseball', 'cleaned my room']),
+                        createUnit('6-2_u3', 'U3', ['I', 'He', 'She', 'We'], ['will', 'am going to', 'is going to'], ['take a trip', 'go camping', 'study English', 'visit friends']),
+                        createUnit('6-2_u4', 'U4', ['I', 'He', 'She'], ['want to be', 'wants to be'], ['a teacher', 'a doctor', 'a singer', 'an artist']),
+                        createUnit('6-2_r2', 'R2', ['I want to be a singer,', 'He wants to be a doctor,', 'She wants to be an artist,'], ['so I will', 'so he will', 'so she will'], ['study hard', 'practice every day', 'visit friends'])
+                    ]
+                },
+                gallery: []
+            };
+        }
+
+        function getCurrentUnit() {
+            const units = appData.semesters[currentSemesterId];
+            if (!units || units.length === 0) {
+                appData.semesters[currentSemesterId] = buildDefaultData().semesters[currentSemesterId];
+                currentUnitIndex = 0;
+            }
+            if (currentUnitIndex >= appData.semesters[currentSemesterId].length) {
+                currentUnitIndex = 0;
+            }
+            return appData.semesters[currentSemesterId][currentUnitIndex];
+        }
 
         // ==========================================
         // 2. Sound Effects (Tone.js)
@@ -496,9 +668,7 @@
                 } else if (type === 'timeup') {
                     synth.triggerAttackRelease(['C4', 'G3', 'C3'], '4n', now);
                 }
-            } catch (e) {
-                // Ignore audio errors if blocked by browser policy
-            }
+            } catch (e) {}
         }
 
         function toggleSound() {
@@ -516,41 +686,51 @@
         // 3. GitHub JSON & LocalStorage Persistence
         // ==========================================
         async function loadData() {
-            // 1. Try loading slot-data.json hosted alongside index.html on GitHub Pages
+            let loaded = false;
             try {
                 const response = await fetch('./slot-data.json?t=' + Date.now());
                 if (response.ok) {
                     const remoteData = await response.json();
-                    if (remoteData && Array.isArray(remoteData.reels) && Array.isArray(remoteData.gallery)) {
+                    if (remoteData && remoteData.semesters) {
                         appData = remoteData;
-                        updateGalleryCountUI();
-                        updateTimerDisplay(parseInt(document.getElementById('timeSetting').value) || 15);
-                        return;
+                        if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                        loaded = true;
                     }
                 }
-            } catch (e) {
-                // Fallback to browser cache if slot-data.json does not exist yet
+            } catch (e) {}
+
+            if (!loaded) {
+                try {
+                    const saved = localStorage.getItem('sentence_slot_efl_v3');
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.semesters) {
+                            appData = parsed;
+                            if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                        }
+                    }
+                } catch (e) {
+                    console.error("Failed to load data:", e);
+                }
             }
 
-            // 2. Fallback to LocalStorage
-            try {
-                const saved = localStorage.getItem('sentence_slot_efl_v1');
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (parsed && Array.isArray(parsed.reels)) {
-                        appData = parsed;
-                    }
+            // Ensure all 8 semesters have the 6 standard units (U1, U2, R1, U3, U4, R2)
+            const defaultBase = buildDefaultData();
+            SEMESTERS_META.forEach(s => {
+                if (!appData.semesters[s.id] || appData.semesters[s.id].length === 0) {
+                    appData.semesters[s.id] = defaultBase.semesters[s.id];
                 }
-            } catch (e) {
-                console.error("Failed to load data:", e);
-            }
+            });
+
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
             updateGalleryCountUI();
             updateTimerDisplay(parseInt(document.getElementById('timeSetting').value) || 15);
         }
 
         function saveData() {
             try {
-                localStorage.setItem('sentence_slot_efl_v1', JSON.stringify(appData));
+                localStorage.setItem('sentence_slot_efl_v3', JSON.stringify(appData));
             } catch (e) {
                 showToast('Browser cache full! Download slot-data.json for GitHub.', 'warning');
             }
@@ -578,9 +758,14 @@
             reader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (parsed && Array.isArray(parsed.reels) && Array.isArray(parsed.gallery)) {
+                    if (parsed && parsed.semesters) {
                         appData = parsed;
+                        if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                        currentSemesterId = '3-1';
+                        currentUnitIndex = 0;
                         saveData();
+                        populateSemesterDropdowns();
+                        populateUnitDropdowns();
                         if (activeTab === 'gallery') {
                             renderGalleryPanel();
                         } else {
@@ -588,7 +773,7 @@
                         }
                         showToast('Data imported!', 'success');
                     } else {
-                        showToast('Invalid JSON file.', 'error');
+                        showToast('Invalid JSON format.', 'error');
                     }
                 } catch (err) {
                     showToast('Failed to read JSON file.', 'error');
@@ -604,7 +789,81 @@
         }
 
         // ==========================================
-        // 4. Fast Slot Machine Spin Logic
+        // 4. Semester & Unit Selection Controls
+        // ==========================================
+        function populateSemesterDropdowns() {
+            const optionsHTML = SEMESTERS_META.map(s =>
+                `<option value="${s.id}" ${s.id === currentSemesterId ? 'selected' : ''}>${s.label}</option>`
+            ).join('');
+
+            const mainSel = document.getElementById('mainSemesterSelect');
+            const modalSel = document.getElementById('modalSemesterSelect');
+            if (mainSel) mainSel.innerHTML = optionsHTML;
+            if (modalSel) modalSel.innerHTML = optionsHTML;
+        }
+
+        function populateUnitDropdowns() {
+            const units = appData.semesters[currentSemesterId] || [];
+            if (currentUnitIndex >= units.length) currentUnitIndex = 0;
+
+            const optionsHTML = units.map((u, idx) =>
+                `<option value="${idx}" ${idx === currentUnitIndex ? 'selected' : ''}>${escapeHTML(u.name)}</option>`
+            ).join('');
+
+            const mainUnitSel = document.getElementById('mainUnitSelect');
+            const modalUnitSel = document.getElementById('modalUnitSelect');
+            if (mainUnitSel) mainUnitSel.innerHTML = optionsHTML;
+            if (modalUnitSel) modalUnitSel.innerHTML = optionsHTML;
+        }
+
+        function resetReelDisplayToReady() {
+            stopTimer();
+            document.getElementById('passBtn').disabled = true;
+            document.getElementById('retryBtn').disabled = true;
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`reelContent${i}`).innerHTML = `
+                    <span class="text-4xl mb-2">❓</span>
+                    <span class="text-xl font-bold text-slate-400">Ready</span>
+                `;
+            }
+        }
+
+        function handleMainSemesterChange(semesterId) {
+            currentSemesterId = semesterId;
+            currentUnitIndex = 0;
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
+            resetReelDisplayToReady();
+        }
+
+        function handleMainUnitChange(unitIdx) {
+            currentUnitIndex = parseInt(unitIdx) || 0;
+            populateUnitDropdowns();
+            resetReelDisplayToReady();
+        }
+
+        function handleModalSemesterChange(semesterId) {
+            currentSemesterId = semesterId;
+            currentUnitIndex = 0;
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
+            resetReelDisplayToReady();
+            if (typeof activeTab === 'number') {
+                renderReelEditorPanel(activeTab);
+            }
+        }
+
+        function handleModalUnitChange(unitIdx) {
+            currentUnitIndex = parseInt(unitIdx) || 0;
+            populateUnitDropdowns();
+            resetReelDisplayToReady();
+            if (typeof activeTab === 'number') {
+                renderReelEditorPanel(activeTab);
+            }
+        }
+
+        // ==========================================
+        // 5. Fast Slot Machine Spin Logic
         // ==========================================
         function renderReelItemHTML(item, isSpinningState = false) {
             if (!item) {
@@ -633,9 +892,10 @@
         async function startSpin() {
             if (isSpinning) return;
 
+            const currentUnit = getCurrentUnit();
             for (let i = 0; i < 3; i++) {
-                if (!appData.reels[i].items || appData.reels[i].items.length === 0) {
-                    showToast(`Box ${i + 1} is empty! Add words or pictures first.`, 'warning');
+                if (!currentUnit.reels[i].items || currentUnit.reels[i].items.length === 0) {
+                    showToast(`Box ${i + 1} in "${currentUnit.name}" is empty!`, 'warning');
                     openSettingsModal(i);
                     return;
                 }
@@ -652,7 +912,6 @@
             passBtn.disabled = true;
             retryBtn.disabled = true;
 
-            // Fast stop durations (ms): 280ms, 480ms, 680ms
             const stopDelays = [280, 480, 680];
             const intervals = [];
 
@@ -661,7 +920,7 @@
                 reelContent.classList.add('spinning-blur');
 
                 intervals[i] = setInterval(() => {
-                    const items = appData.reels[i].items;
+                    const items = currentUnit.reels[i].items;
                     const randomItem = items[Math.floor(Math.random() * items.length)];
                     reelContent.innerHTML = renderReelItemHTML(randomItem, true);
                     if (i === 0) playSound('tick');
@@ -670,7 +929,7 @@
                 setTimeout(() => {
                     clearInterval(intervals[i]);
                     reelContent.classList.remove('spinning-blur');
-                    const items = appData.reels[i].items;
+                    const items = currentUnit.reels[i].items;
                     const finalItem = items[Math.floor(Math.random() * items.length)];
                     reelContent.innerHTML = renderReelItemHTML(finalItem, false);
                     playSound('stop');
@@ -687,7 +946,7 @@
         }
 
         // ==========================================
-        // 5. Countdown Timer & Judging
+        // 6. Countdown Timer & Judging
         // ==========================================
         document.getElementById('timeSetting').addEventListener('change', (e) => {
             let val = parseInt(e.target.value);
@@ -705,14 +964,14 @@
             display.textContent = seconds;
 
             if (seconds <= 0) {
-                display.className = 'text-3xl md:text-4xl font-black text-rose-500 tabular-nums';
-                box.className = 'bg-rose-950/90 px-6 py-2 rounded-xl border-2 border-rose-500 flex items-center gap-3 min-w-[160px] justify-center animate-pulse';
+                display.className = 'text-3xl font-black text-rose-500 tabular-nums';
+                box.className = 'bg-rose-950/90 px-5 py-1.5 rounded-xl border-2 border-rose-500 flex items-center gap-2.5 min-w-[145px] justify-center animate-pulse';
             } else if (seconds <= 5) {
-                display.className = 'text-3xl md:text-4xl font-black text-amber-400 tabular-nums';
-                box.className = 'bg-amber-950/80 px-6 py-2 rounded-xl border border-amber-500 flex items-center gap-3 min-w-[160px] justify-center';
+                display.className = 'text-3xl font-black text-amber-400 tabular-nums';
+                box.className = 'bg-amber-950/80 px-5 py-1.5 rounded-xl border border-amber-500 flex items-center gap-2.5 min-w-[145px] justify-center';
             } else {
-                display.className = 'text-3xl md:text-4xl font-black text-emerald-400 tabular-nums';
-                box.className = 'bg-slate-950 px-6 py-2 rounded-xl border border-slate-700 flex items-center gap-3 min-w-[160px] justify-center';
+                display.className = 'text-3xl font-black text-emerald-400 tabular-nums';
+                box.className = 'bg-slate-950 px-5 py-1.5 rounded-xl border border-slate-700 flex items-center gap-2.5 min-w-[145px] justify-center';
             }
         }
 
@@ -784,7 +1043,7 @@
         }
 
         // ==========================================
-        // 6. Password Gate & Box Content Management
+        // 7. Password Gate & Box Content Management
         // ==========================================
         function openSettingsModal(tabIndex = 0) {
             stopTimer();
@@ -797,6 +1056,8 @@
                 setTimeout(() => input.focus(), 50);
                 return;
             }
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
             document.getElementById('settingsModal').classList.remove('hidden');
             switchTab(tabIndex);
         }
@@ -811,6 +1072,8 @@
             if (input.value === ADMIN_PASS) {
                 isAdminUnlocked = true;
                 closePasswordModal();
+                populateSemesterDropdowns();
+                populateUnitDropdowns();
                 document.getElementById('settingsModal').classList.remove('hidden');
                 switchTab(pendingTabIndex);
             } else {
@@ -847,12 +1110,13 @@
         }
 
         function renderReelEditorPanel(reelIndex) {
-            const reel = appData.reels[reelIndex];
+            const currentUnit = getCurrentUnit();
+            const reel = currentUnit.reels[reelIndex];
             document.getElementById('currentReelItemCount').textContent = reel.items.length;
 
             const grid = document.getElementById('reelItemsGrid');
             if (reel.items.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">No items yet. Add words or pictures above!</div>`;
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">No items in "${escapeHTML(currentUnit.name)}" Box ${reelIndex + 1}. Add words or pictures above!</div>`;
                 return;
             }
 
@@ -886,7 +1150,8 @@
             const text = input.value.trim();
             if (!text) return;
 
-            appData.reels[activeTab].items.push({
+            const currentUnit = getCurrentUnit();
+            currentUnit.reels[activeTab].items.push({
                 id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                 type: 'text',
                 content: text
@@ -897,20 +1162,22 @@
         }
 
         function removeReelItem(reelIndex, itemIndex) {
-            appData.reels[reelIndex].items.splice(itemIndex, 1);
+            const currentUnit = getCurrentUnit();
+            currentUnit.reels[reelIndex].items.splice(itemIndex, 1);
             saveData();
             renderReelEditorPanel(reelIndex);
         }
 
         function clearCurrentReelItems() {
             if (typeof activeTab !== 'number') return;
-            appData.reels[activeTab].items = [];
+            const currentUnit = getCurrentUnit();
+            currentUnit.reels[activeTab].items = [];
             saveData();
             renderReelEditorPanel(activeTab);
         }
 
         // ==========================================
-        // 7. Image Compression & Gallery Management
+        // 8. Image Compression & Gallery Management
         // ==========================================
         function compressImage(file, maxWidth = 360, quality = 0.8) {
             return new Promise((resolve, reject) => {
@@ -947,6 +1214,7 @@
 
             showToast('Uploading pictures...', 'info');
             let addedCount = 0;
+            const currentUnit = getCurrentUnit();
 
             for (const file of files) {
                 if (!file.type.startsWith('image/')) continue;
@@ -961,7 +1229,7 @@
                     appData.gallery.unshift(imgObj);
 
                     if (autoAddToCurrentReel && typeof activeTab === 'number') {
-                        appData.reels[activeTab].items.push({
+                        currentUnit.reels[activeTab].items.push({
                             id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                             type: 'image',
                             content: imgObj.src,
@@ -1040,14 +1308,15 @@
             const img = appData.gallery[galleryIndex];
             if (!img) return;
 
-            appData.reels[reelIndex].items.push({
+            const currentUnit = getCurrentUnit();
+            currentUnit.reels[reelIndex].items.push({
                 id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
                 type: 'image',
                 content: img.src,
                 label: img.label || ''
             });
             saveData();
-            showToast(`Added to Box ${reelIndex + 1}!`, 'success');
+            showToast(`Added to ${currentUnit.name} (Box ${reelIndex + 1})!`, 'success');
         }
 
         function deleteGalleryImage(galleryIndex) {
@@ -1057,18 +1326,23 @@
         }
 
         function resetToDefaultData() {
-            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            appData = buildDefaultData();
+            currentSemesterId = '3-1';
+            currentUnitIndex = 0;
             saveData();
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
+            resetReelDisplayToReady();
             if (activeTab === 'gallery') {
                 renderGalleryPanel();
             } else {
                 renderReelEditorPanel(activeTab);
             }
-            showToast('Reset to default words!', 'info');
+            showToast('Reset to default Grade 3-1 ~ 6-2 units!', 'info');
         }
 
         // ==========================================
-        // 8. Utilities & Initialization
+        // 9. Utilities & Initialization
         // ==========================================
         function escapeHTML(str) {
             if (!str) return '';
