@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sentence Slot Machine</title>
     <!-- Tailwind CSS -->
@@ -98,6 +99,12 @@
 
         <!-- Scoreboard & Settings -->
         <div class="flex flex-wrap items-center gap-3 md:gap-4">
+            <!-- Save Status Badge -->
+            <div id="saveStatusBadge" class="hidden sm:flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-400/30 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-database"></i>
+                <span id="saveStatusText">Saved</span>
+            </div>
+
             <!-- Scoreboard -->
             <div class="flex items-center gap-3 bg-slate-900/60 px-4 py-2 rounded-xl border border-white/10">
                 <div class="text-center">
@@ -421,6 +428,9 @@
                     <button type="button" onclick="resetToDefaultData()" class="text-xs font-bold text-slate-500 hover:text-rose-600 transition px-2 py-1.5">
                         <i class="fa-solid fa-rotate-left mr-1"></i>Reset Default
                     </button>
+                    <button type="button" onclick="syncFromGitHubJson(true)" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Reload slot-data.json from GitHub">
+                        <i class="fa-solid fa-cloud-arrow-down"></i> Sync GitHub
+                    </button>
                     <label class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Load slot-data.json">
                         <i class="fa-solid fa-file-import"></i> Import JSON
                         <input type="file" accept=".json,application/json" class="hidden" onchange="importDataFromJson(event)">
@@ -649,19 +659,96 @@
         }
 
         // ==========================================
-        // 3. Data Persistence & GitHub Sync
+        // 3. Large-Capacity IndexedDB Persistence & GitHub Sync
         // ==========================================
+        const DB_NAME = 'EFLSlotMachineDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'appState';
         const STORAGE_KEY = 'efl_slot_machine_v3';
+        let hasLocalSavedData = false;
 
-        function saveToLocalStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            } catch (e) {
-                console.warn('LocalStorage save failed:', e);
+        function updateSaveBadge(text, isError = false) {
+            const badge = document.getElementById('saveStatusBadge');
+            const label = document.getElementById('saveStatusText');
+            if (!badge || !label) return;
+            label.textContent = text;
+            if (isError) {
+                badge.className = 'hidden sm:flex items-center gap-1.5 bg-rose-950/80 border border-rose-400/50 text-rose-300 px-3 py-1.5 rounded-xl text-xs font-bold';
+            } else {
+                badge.className = 'hidden sm:flex items-center gap-1.5 bg-emerald-950/60 border border-emerald-400/30 text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-bold';
             }
         }
 
-        function loadFromLocalStorage() {
+        function openSlotDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB not supported'));
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = function(e) {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                request.onsuccess = function(e) {
+                    resolve(e.target.result);
+                };
+                request.onerror = function(e) {
+                    reject(e.target.error || new Error('IndexedDB open error'));
+                };
+            });
+        }
+
+        async function saveAppData() {
+            updateSaveBadge('Saving...');
+            try {
+                const db = await openSlotDB();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    const store = tx.objectStore(STORE_NAME);
+                    store.put(appData, 'mainData');
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => reject(tx.error);
+                });
+                hasLocalSavedData = true;
+                updateSaveBadge('Saved');
+            } catch (e) {
+                console.warn('IndexedDB save failed, trying localStorage fallback:', e);
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                    hasLocalSavedData = true;
+                    updateSaveBadge('Saved');
+                } catch (lsErr) {
+                    updateSaveBadge('Save Error', true);
+                    showToast('Storage full! Please download JSON backup.', 'bg-rose-600 text-white border-rose-400');
+                }
+            }
+        }
+
+        async function loadAppData() {
+            try {
+                const db = await openSlotDB();
+                const saved = await new Promise((resolve, reject) => {
+                    const tx = db.transaction(STORE_NAME, 'readonly');
+                    const store = tx.objectStore(STORE_NAME);
+                    const req = store.get('mainData');
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+                if (saved && saved.semesters) {
+                    appData = saved;
+                    if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                    hasLocalSavedData = true;
+                    updateSaveBadge('Saved');
+                    return true;
+                }
+            } catch (e) {
+                console.warn('IndexedDB load failed:', e);
+            }
+
+            // Migrate legacy localStorage data if present
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
@@ -669,14 +756,22 @@
                     if (parsed && parsed.semesters) {
                         appData = parsed;
                         if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                        hasLocalSavedData = true;
+                        await saveAppData();
+                        return true;
                     }
                 }
             } catch (e) {
-                console.warn('LocalStorage load failed:', e);
+                console.warn('Legacy localStorage load failed:', e);
             }
+
+            return false;
         }
 
-        async function loadFromGitHubJson() {
+        async function syncFromGitHubJson(forceOverride = false) {
+            // Protect local uploaded pictures unless user explicitly clicks Sync or has no local data yet
+            if (hasLocalSavedData && !forceOverride) return;
+
             try {
                 const response = await fetch('./slot-data.json?t=' + Date.now());
                 if (response.ok) {
@@ -684,14 +779,22 @@
                     if (remoteData && remoteData.semesters) {
                         appData = remoteData;
                         if (!Array.isArray(appData.gallery)) appData.gallery = [];
-                        saveToLocalStorage();
+                        await saveAppData();
                         populateSemesterDropdowns();
                         populateUnitDropdowns();
+                        renderSettingsContent();
                         renderReadyReels();
+                        if (forceOverride) {
+                            showToast('Synced from GitHub!', 'bg-emerald-600 text-white border-emerald-400');
+                        }
                     }
+                } else if (forceOverride) {
+                    showToast('No slot-data.json found on GitHub', 'bg-amber-600 text-white border-amber-400');
                 }
             } catch (e) {
-                // Silent fallback to local/default data if slot-data.json is not present
+                if (forceOverride) {
+                    showToast('Could not reach slot-data.json', 'bg-rose-600 text-white border-rose-400');
+                }
             }
         }
 
@@ -717,13 +820,13 @@
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (imported && imported.semesters) {
                         appData = imported;
                         if (!Array.isArray(appData.gallery)) appData.gallery = [];
-                        saveToLocalStorage();
+                        await saveAppData();
                         populateSemesterDropdowns();
                         populateUnitDropdowns();
                         renderSettingsContent();
@@ -740,11 +843,13 @@
             reader.readAsText(file);
         }
 
-        function resetToDefaultData() {
+        async function resetToDefaultData() {
             appData = buildDefaultData();
             currentSemesterId = '3-1';
             currentUnitIndex = 0;
-            saveToLocalStorage();
+            hasLocalSavedData = false;
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            await saveAppData();
             populateSemesterDropdowns();
             populateUnitDropdowns();
             renderSettingsContent();
@@ -927,13 +1032,11 @@
             const spinBtn = document.getElementById('spinBtn');
             if (spinBtn) spinBtn.disabled = true;
 
-            // Pick final random items
             const chosenItems = [0, 1, 2].map(idx => {
                 const list = unit.reels[idx].items;
                 return list[Math.floor(Math.random() * list.length)];
             });
 
-            // Fast cycling intervals
             const cycleIntervals = [0, 1, 2].map(idx => {
                 const contentEl = document.getElementById(`reelContent${idx}`);
                 if (contentEl) contentEl.classList.add('spinning-blur');
@@ -951,7 +1054,6 @@
                 }, 55);
             });
 
-            // Ultra-fast sequential stops: 280ms, 480ms, 680ms
             const stopDelays = [280, 480, 680];
             stopDelays.forEach((delay, idx) => {
                 setTimeout(() => {
@@ -1124,7 +1226,7 @@
         function closeSettingsModal() {
             const modal = document.getElementById('settingsModal');
             if (modal) modal.classList.add('hidden');
-            saveToLocalStorage();
+            saveAppData();
         }
 
         function switchTab(tab) {
@@ -1184,8 +1286,7 @@
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                     ${item.type === 'image'
-                        ? `<img src="${item.content}" class="max-h-16 w-auto object-contain rounded mb-1">
-                           <span class="text-xs font-bold text-slate-700 truncate w-full">${escapeHtml(item.label || '')}</span>`
+                        ? `<img src="${item.content}" class="max-h-20 w-auto object-contain rounded">`
                         : `<span class="text-base font-black text-slate-800 break-words w-full">${escapeHtml(item.content)}</span>`
                     }
                 </div>
@@ -1206,7 +1307,7 @@
                 content: val
             });
             input.value = '';
-            saveToLocalStorage();
+            saveAppData();
             renderReelItemsGrid(activeTab);
             showToast(`Added "${val}" to Box ${activeTab + 1}`, 'bg-indigo-600 text-white border-indigo-400');
         }
@@ -1214,7 +1315,7 @@
         function removeReelItem(reelIdx, itemIdx) {
             const unit = getCurrentUnit();
             unit.reels[reelIdx].items.splice(itemIdx, 1);
-            saveToLocalStorage();
+            saveAppData();
             renderReelItemsGrid(reelIdx);
         }
 
@@ -1222,7 +1323,7 @@
             if (typeof activeTab !== 'number') return;
             const unit = getCurrentUnit();
             unit.reels[activeTab].items = [];
-            saveToLocalStorage();
+            saveAppData();
             renderReelItemsGrid(activeTab);
             showToast(`Cleared Box ${activeTab + 1}`, 'bg-slate-700 text-white border-slate-500');
         }
@@ -1291,9 +1392,9 @@
             }
 
             event.target.value = '';
-            saveToLocalStorage();
+            await saveAppData();
             renderSettingsContent();
-            showToast(`Uploaded ${files.length} picture(s)!`, 'bg-emerald-600 text-white border-emerald-400');
+            showToast(`Uploaded & saved ${files.length} picture(s)!`, 'bg-emerald-600 text-white border-emerald-400');
         }
 
         function renderGalleryGrid() {
@@ -1311,26 +1412,16 @@
                             class="absolute top-2 right-2 bg-rose-500 hover:bg-rose-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center shadow">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
-                    <div class="h-28 flex items-center justify-center bg-slate-50 rounded-xl mb-2 p-1">
-                        <img src="${pic.content}" class="max-h-24 w-auto object-contain rounded">
+                    <div class="h-32 flex items-center justify-center bg-slate-50 rounded-xl mb-2.5 p-1">
+                        <img src="${pic.content}" class="max-h-28 w-auto object-contain rounded">
                     </div>
-                    <input type="text" value="${escapeHtml(pic.label || '')}" onchange="updateGalleryLabel(${idx}, this.value)"
-                           placeholder="Word label (optional)"
-                           class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-center text-slate-700 mb-2 focus:outline-none focus:border-indigo-500">
                     <div class="grid grid-cols-3 gap-1">
-                        <button type="button" onclick="addGalleryPicToReel(${idx}, 0)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1 rounded-lg text-xs transition">+ Box 1</button>
-                        <button type="button" onclick="addGalleryPicToReel(${idx}, 1)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1 rounded-lg text-xs transition">+ Box 2</button>
-                        <button type="button" onclick="addGalleryPicToReel(${idx}, 2)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1 rounded-lg text-xs transition">+ Box 3</button>
+                        <button type="button" onclick="addGalleryPicToReel(${idx}, 0)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1.5 rounded-lg text-xs transition">+ Box 1</button>
+                        <button type="button" onclick="addGalleryPicToReel(${idx}, 1)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1.5 rounded-lg text-xs transition">+ Box 2</button>
+                        <button type="button" onclick="addGalleryPicToReel(${idx}, 2)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1.5 rounded-lg text-xs transition">+ Box 3</button>
                     </div>
                 </div>
             `).join('');
-        }
-
-        function updateGalleryLabel(picIdx, newLabel) {
-            if (appData.gallery[picIdx]) {
-                appData.gallery[picIdx].label = newLabel.trim();
-                saveToLocalStorage();
-            }
         }
 
         function addGalleryPicToReel(picIdx, reelIdx) {
@@ -1341,15 +1432,15 @@
                 id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                 type: 'image',
                 content: pic.content,
-                label: pic.label || ''
+                label: ''
             });
-            saveToLocalStorage();
+            saveAppData();
             showToast(`Added picture to Box ${reelIdx + 1} (${unit.name})`, 'bg-emerald-600 text-white border-emerald-400');
         }
 
         function deleteGalleryPicture(picIdx) {
             appData.gallery.splice(picIdx, 1);
-            saveToLocalStorage();
+            saveAppData();
             renderSettingsContent();
         }
 
@@ -1384,8 +1475,8 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function initApp() {
-            loadFromLocalStorage();
+        async function initApp() {
+            await loadAppData();
             populateSemesterDropdowns();
             populateUnitDropdowns();
             renderReadyReels();
@@ -1401,7 +1492,7 @@
                 });
             }
 
-            loadFromGitHubJson();
+            await syncFromGitHubJson(false);
         }
 
         if (document.readyState === 'loading') {
