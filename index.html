@@ -897,8 +897,7 @@
             if (item.type === 'image') {
                 containerEl.innerHTML = `
                     <div class="w-full h-full flex flex-col items-center justify-center">
-                        <img src="${item.content}" alt="${item.label || 'Picture'}" class="max-h-36 sm:max-h-40 w-auto object-contain rounded-lg shadow-sm">
-                        ${item.label ? `<span class="mt-2 text-lg sm:text-xl font-black text-slate-800 leading-tight">${escapeHtml(item.label)}</span>` : ''}
+                        <img src="${item.content}" alt="Picture" class="max-h-44 sm:max-h-48 w-auto object-contain rounded-lg shadow-sm">
                     </div>
                 `;
             } else {
@@ -1270,11 +1269,10 @@
             for (const file of files) {
                 try {
                     const dataUrl = await compressImageFile(file);
-                    const defaultLabel = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
                     const picObj = {
                         id: 'pic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                         content: dataUrl,
-                        label: defaultLabel
+                        label: ''
                     };
                     appData.gallery.unshift(picObj);
 
@@ -1284,7 +1282,7 @@
                             id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
                             type: 'image',
                             content: picObj.content,
-                            label: picObj.label
+                            label: ''
                         });
                     }
                 } catch (err) {
