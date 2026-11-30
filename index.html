@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentence Slot Machine</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Slot Machine Frame */
+        .slot-machine-frame {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 4px 10px rgba(255, 255, 255, 0.6);
+            border: 6px solid #fef3c7;
+        }
+
+        /* Reel Window */
+        .reel-window {
+            background: #ffffff;
+            box-shadow: inset 0 12px 20px -5px rgba(0, 0, 0, 0.35), inset 0 -12px 20px -5px rgba(0, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Fast Spinning Blur */
+        .spinning-blur {
+            animation: spinBounce 0.08s infinite linear;
+            filter: blur(2px);
+        }
+
+        @keyframes spinBounce {
+            0% { transform: translateY(-12px); }
+            50% { transform: translateY(12px); }
+            100% { transform: translateY(-12px); }
+        }
+
+        /* Stop Pop Effect */
+        .stop-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0.5; }
+            70% { transform: scale(1.06); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 3D Button Style */
+        .btn-3d {
+            transition: all 0.1s ease;
+            position: relative;
+            top: 0;
+        }
+        .btn-3d:active:not(:disabled) {
+            top: 4px;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.4) !important;
+        }
+
+        /* Decorative Bulbs */
+        .bulb {
+            animation: bulbFlash 1s infinite alternate;
+        }
+        .bulb:nth-child(even) {
+            animation-delay: 0.5s;
+        }
+        @keyframes bulbFlash {
+            0% { background-color: #fef08a; box-shadow: 0 0 8px #fef08a; }
+            100% { background-color: #f59e0b; box-shadow: 0 0 2px #f59e0b; }
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 flex flex-col items-center justify-between text-slate-800">
+
+    <!-- Top Header & Controls -->
+    <header class="w-full max-w-6xl flex flex-wrap items-center justify-between gap-4 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-white shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md">
+                🎰
+            </div>
+            <div>
+                <h1 class="text-xl md:text-2xl font-black tracking-wide text-amber-300">Sentence Slot Machine</h1>
+                <p class="text-xs text-indigo-200">Make a sentence before time runs out!</p>
+            </div>
+        </div>
+
+        <!-- Scoreboard & Settings -->
+        <div class="flex flex-wrap items-center gap-3 md:gap-4">
+            <!-- Scoreboard -->
+            <div class="flex items-center gap-3 bg-slate-900/60 px-4 py-2 rounded-xl border border-white/10">
+                <div class="text-center">
+                    <span class="text-xs text-emerald-300 block font-bold">PASS</span>
+                    <span id="scorePass" class="text-xl font-black text-emerald-400">0</span>
+                </div>
+                <div class="h-6 w-px bg-white/20"></div>
+                <div class="text-center">
+                    <span class="text-xs text-rose-300 block font-bold">TRY AGAIN</span>
+                    <span id="scoreRetry" class="text-xl font-black text-rose-400">0</span>
+                </div>
+                <button onclick="resetScore()" title="Reset Score" class="ml-1 text-slate-400 hover:text-white transition p-1">
+                    <i class="fa-solid fa-rotate-right text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Sound Toggle -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="bg-white/15 hover:bg-white/25 text-white p-3 rounded-xl transition flex items-center justify-center" title="Sound On/Off">
+                <i id="soundIcon" class="fa-solid fa-volume-high text-lg"></i>
+            </button>
+
+            <!-- Edit Words & Pictures Button -->
+            <button onclick="openSettingsModal()" class="btn-3d bg-indigo-500 hover:bg-indigo-400 text-white font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_0_#312e81] flex items-center gap-2">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Words & Pictures</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="w-full max-w-6xl my-6 flex flex-col items-center">
+        
+        <!-- Timer & Seconds Setting -->
+        <div class="w-full max-w-2xl bg-slate-900/70 backdrop-blur-md border-2 border-indigo-400/30 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-white shadow-xl">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-stopwatch text-amber-400 text-2xl"></i>
+                <div>
+                    <label for="timeSetting" class="text-sm font-bold text-indigo-200 block">Timer (Seconds)</label>
+                    <div class="flex items-center gap-2 mt-1">
+                        <input type="number" id="timeSetting" min="3" max="120" value="15" 
+                               class="w-20 bg-slate-800 border border-indigo-400/50 rounded-lg px-2.5 py-1 text-center font-bold text-amber-300 text-lg focus:outline-none focus:border-amber-400">
+                        <span class="text-xs text-slate-300">sec to speak</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countdown Display -->
+            <div class="flex items-center gap-4">
+                <div id="timerDisplayBox" class="bg-slate-950 px-6 py-2 rounded-xl border border-slate-700 flex items-center gap-3 min-w-[160px] justify-center transition-colors duration-300">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">TIME LEFT</span>
+                    <span id="timerDisplay" class="text-3xl md:text-4xl font-black text-emerald-400 tabular-nums">15</span>
+                    <span class="text-sm font-bold text-slate-400">s</span>
+                </div>
+                <button id="pauseTimerBtn" onclick="togglePauseTimer()" class="hidden bg-slate-700 hover:bg-slate-600 text-white p-3 rounded-xl transition" title="Pause / Resume">
+                    <i id="pauseIcon" class="fa-solid fa-pause"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Slot Machine Frame -->
+        <div class="slot-machine-frame w-full rounded-3xl p-4 sm:p-6 md:p-8 relative">
+            <!-- Top Bulbs -->
+            <div class="flex justify-around mb-4 px-4">
+                <div class="bulb w-3 h-3 rounded-full"></div>
+                <div class="bulb w-3 h-3 rounded-full"></div>
+                <div class="bulb w-3 h-3 rounded-full"></div>
+                <div class="bulb w-3 h-3 rounded-full"></div>
+                <div class="bulb w-3 h-3 rounded-full"></div>
+                <div class="bulb w-3 h-3 rounded-full"></div>
+                <div class="bulb w-3 h-3 rounded-full"></div>
+                <div class="bulb w-3 h-3 rounded-full"></div>
+            </div>
+
+            <!-- Three Reels Container (No Title Headers) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 bg-slate-900 p-4 sm:p-6 rounded-2xl border-4 border-amber-700 shadow-inner">
+                
+                <!-- Box 1 -->
+                <div class="relative">
+                    <button onclick="openSettingsModal(0)" title="Edit Box 1" class="absolute top-2.5 right-2.5 z-10 text-xs bg-slate-200/80 hover:bg-indigo-600 hover:text-white text-slate-600 px-2.5 py-1 rounded-lg font-bold transition shadow-sm">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <div id="reelWindow0" class="reel-window h-56 sm:h-64 rounded-xl flex flex-col items-center justify-center p-4 text-center">
+                        <div id="reelContent0" class="w-full h-full flex flex-col items-center justify-center">
+                            <span class="text-4xl mb-2">❓</span>
+                            <span class="text-xl font-bold text-slate-400">Ready</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 2 -->
+                <div class="relative">
+                    <button onclick="openSettingsModal(1)" title="Edit Box 2" class="absolute top-2.5 right-2.5 z-10 text-xs bg-slate-200/80 hover:bg-indigo-600 hover:text-white text-slate-600 px-2.5 py-1 rounded-lg font-bold transition shadow-sm">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <div id="reelWindow1" class="reel-window h-56 sm:h-64 rounded-xl flex flex-col items-center justify-center p-4 text-center">
+                        <div id="reelContent1" class="w-full h-full flex flex-col items-center justify-center">
+                            <span class="text-4xl mb-2">❓</span>
+                            <span class="text-xl font-bold text-slate-400">Ready</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Box 3 -->
+                <div class="relative">
+                    <button onclick="openSettingsModal(2)" title="Edit Box 3" class="absolute top-2.5 right-2.5 z-10 text-xs bg-slate-200/80 hover:bg-indigo-600 hover:text-white text-slate-600 px-2.5 py-1 rounded-lg font-bold transition shadow-sm">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <div id="reelWindow2" class="reel-window h-56 sm:h-64 rounded-xl flex flex-col items-center justify-center p-4 text-center">
+                        <div id="reelContent2" class="w-full h-full flex flex-col items-center justify-center">
+                            <span class="text-4xl mb-2">❓</span>
+                            <span class="text-xl font-bold text-slate-400">Ready</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Control Buttons: SPIN / PASS / TRY AGAIN -->
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
+                
+                <!-- Spin Button -->
+                <button id="spinBtn" onclick="startSpin()" 
+                        class="btn-3d w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-b from-red-500 to-red-700 hover:from-red-400 hover:to-red-600 text-white font-black text-2xl tracking-widest shadow-[0_6px_0_#7f1d1d] flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-play"></i>
+                    <span>SPIN!</span>
+                </button>
+
+                <!-- Judge Buttons -->
+                <div id="judgeButtons" class="flex items-center gap-3 w-full sm:w-auto">
+                    <button id="passBtn" onclick="handleJudge('pass')" disabled
+                            class="btn-3d flex-1 sm:flex-initial px-6 py-4 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-black text-xl shadow-[0_6px_0_#065f46] flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>PASS</span>
+                    </button>
+
+                    <button id="retryBtn" onclick="handleJudge('retry')" disabled
+                            class="btn-3d flex-1 sm:flex-initial px-6 py-4 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-white font-black text-xl shadow-[0_6px_0_#9a3412] flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>TRY AGAIN</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div id="toastContent" class="px-6 py-3 rounded-2xl shadow-2xl font-bold text-lg flex items-center gap-3 border-2">
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="bg-indigo-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-amber-400 text-xl"></i>
+                    <h2 class="text-xl font-bold">Edit Words & Pictures</h2>
+                </div>
+                <button onclick="closeSettingsModal()" class="text-indigo-200 hover:text-white p-2 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-200 bg-slate-100 px-4 pt-3 gap-2 overflow-x-auto">
+                <button onclick="switchTab(0)" id="tabBtn0" class="tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition bg-white text-indigo-700 border-t border-x border-slate-200">
+                    Box 1
+                </button>
+                <button onclick="switchTab(1)" id="tabBtn1" class="tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition text-slate-600 hover:bg-white/50">
+                    Box 2
+                </button>
+                <button onclick="switchTab(2)" id="tabBtn2" class="tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition text-slate-600 hover:bg-white/50">
+                    Box 3
+                </button>
+                <button onclick="switchTab('gallery')" id="tabBtnGallery" class="tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition text-slate-600 hover:bg-white/50 flex items-center gap-1.5 ml-auto">
+                    <i class="fa-solid fa-images text-amber-600"></i>
+                    <span>My Pictures (<span id="galleryCount">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto flex-1 bg-slate-50">
+                
+                <!-- Box Editor Panel (0, 1, 2) -->
+                <div id="reelEditorPanel">
+                    <!-- Add Items Area -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Add Text -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                                    <i class="fa-solid fa-font text-indigo-500"></i> Add Words
+                                </h3>
+                                <p class="text-xs text-slate-500 mb-3">Type a word or short phrase</p>
+                                <div class="flex gap-2">
+                                    <input type="text" id="newTextItemInput" onkeypress="if(event.key==='Enter') addTextItem()"
+                                           class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
+                                           placeholder="Type here...">
+                                    <button onclick="addTextItem()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-sm transition">
+                                        Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Add Pictures -->
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                                    <i class="fa-regular fa-image text-emerald-500"></i> Add Pictures
+                                </h3>
+                                <p class="text-xs text-slate-500 mb-3">Choose from My Pictures or upload new ones</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="switchTab('gallery')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-3 py-2 rounded-xl text-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-folder-open"></i> My Pictures
+                                    </button>
+                                    <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-2 rounded-xl text-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-upload"></i> Upload Pictures
+                                        <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event, true)">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Items List -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-slate-800">Items in this Box (<span id="currentReelItemCount">0</span>)</h3>
+                            <button onclick="clearCurrentReelItems()" class="text-xs text-rose-500 hover:text-rose-700 font-bold">
+                                <i class="fa-solid fa-trash-can mr-1"></i>Clear All
+                            </button>
+                        </div>
+                        <div id="reelItemsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Picture Gallery Panel -->
+                <div id="galleryPanel" class="hidden">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-lg text-slate-800">My Pictures</h3>
+                            <p class="text-xs text-slate-500">Upload pictures and add them to Box 1, Box 2, or Box 3</p>
+                        </div>
+                        <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-3 rounded-xl shadow transition flex items-center gap-2 shrink-0">
+                            <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                            <span>Upload Pictures</span>
+                            <input type="file" accept="image/*" multiple class="hidden" onchange="handleImageUpload(event, false)">
+                        </label>
+                    </div>
+
+                    <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-100 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="resetToDefaultData()" class="text-xs font-bold text-slate-500 hover:text-rose-600 transition px-2 py-1.5">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Reset Default
+                    </button>
+                    <label class="cursor-pointer bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Load slot-data.json">
+                        <i class="fa-solid fa-file-import"></i> Import JSON
+                        <input type="file" accept=".json,application/json" class="hidden" onchange="importDataFromJson(event)">
+                    </label>
+                    <button onclick="exportDataForGitHub()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5" title="Download slot-data.json for GitHub">
+                        <i class="fa-solid fa-download"></i> Save for GitHub (slot-data.json)
+                    </button>
+                </div>
+                <button onclick="closeSettingsModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-2.5 rounded-xl shadow transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Password Modal (No Hints) -->
+    <div id="passwordModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="text-xl font-black text-slate-800 mb-4">Admin Access</h2>
+            <input type="password" id="adminPasswordInput" onkeypress="if(event.key==='Enter') verifyAdminPassword()"
+                   class="w-full border-2 border-slate-300 focus:border-indigo-500 rounded-xl px-4 py-3 text-center text-lg font-bold tracking-widest focus:outline-none mb-2"
+                   autocomplete="off">
+            <p id="passwordErrorMsg" class="text-xs font-bold text-rose-500 h-4 mb-3"></p>
+            <div class="flex gap-2">
+                <button onclick="closePasswordModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 rounded-xl transition">
+                    Cancel
+                </button>
+                <button onclick="verifyAdminPassword()" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 rounded-xl shadow transition">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. State & EFL Elementary Default Data
+        // ==========================================
+        const ADMIN_PASS = 'lmps0309';
+        let isAdminUnlocked = false;
+        let pendingTabIndex = 0;
+
+        const DEFAULT_DATA = {
+// ... existing code ... -->
+        // ==========================================
+        // 3. GitHub JSON & LocalStorage Persistence
+        // ==========================================
+        async function loadData() {
+            // 1. Try loading slot-data.json hosted alongside index.html on GitHub Pages
+            try {
+                const response = await fetch('./slot-data.json?t=' + Date.now());
+                if (response.ok) {
+                    const remoteData = await response.json();
+                    if (remoteData && Array.isArray(remoteData.reels) && Array.isArray(remoteData.gallery)) {
+                        appData = remoteData;
+                        updateGalleryCountUI();
+                        updateTimerDisplay(parseInt(document.getElementById('timeSetting').value) || 15);
+                        return;
+                    }
+                }
+            } catch (e) {
+                // Fallback to browser cache if slot-data.json does not exist yet
+            }
+
+            // 2. Fallback to LocalStorage
+            try {
+                const saved = localStorage.getItem('sentence_slot_efl_v1');
+                if (saved) {
+                    appData = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error("Failed to load data:", e);
+            }
+            updateGalleryCountUI();
+            updateTimerDisplay(parseInt(document.getElementById('timeSetting').value) || 15);
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('sentence_slot_efl_v1', JSON.stringify(appData));
+            } catch (e) {
+                showToast('Browser cache full! Please download slot-data.json for GitHub.', 'warning');
+            }
+            updateGalleryCountUI();
+        }
+
+        function exportDataForGitHub() {
+            const jsonStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'slot-data.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Downloaded slot-data.json! Upload it to your GitHub folder.', 'success');
+        }
+
+        function importDataFromJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.reels) && Array.isArray(parsed.gallery)) {
+                        appData = parsed;
+                        saveData();
+                        if (activeTab === 'gallery') {
+                            renderGalleryPanel();
+                        } else {
+                            renderReelEditorPanel(activeTab);
+                        }
+                        showToast('Data imported successfully!', 'success');
+                    } else {
+                        showToast('Invalid JSON format.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Failed to read JSON file.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function updateGalleryCountUI() {
+// ... existing code ... -->
+        // ==========================================
+        // 6. Password Gate & Box Content Management
+        // ==========================================
+        function openSettingsModal(tabIndex = 0) {
+            stopTimer();
+            if (!isAdminUnlocked) {
+                pendingTabIndex = tabIndex;
+                const input = document.getElementById('adminPasswordInput');
+                input.value = '';
+                document.getElementById('passwordErrorMsg').textContent = '';
+                document.getElementById('passwordModal').classList.remove('hidden');
+                setTimeout(() => input.focus(), 50);
+                return;
+            }
+            document.getElementById('settingsModal').classList.remove('hidden');
+            switchTab(tabIndex);
+        }
+
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+        }
+
+        function verifyAdminPassword() {
+            const input = document.getElementById('adminPasswordInput');
+            const errorMsg = document.getElementById('passwordErrorMsg');
+            if (input.value === ADMIN_PASS) {
+                isAdminUnlocked = true;
+                closePasswordModal();
+                document.getElementById('settingsModal').classList.remove('hidden');
+                switchTab(pendingTabIndex);
+            } else {
+                errorMsg.textContent = 'Incorrect password';
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function closeSettingsModal() {
+// ... existing code ... -->
