@@ -151,7 +151,7 @@
                         <label for="mainUnitSelect" class="text-[11px] font-bold text-indigo-200 block uppercase">Unit</label>
                         <div class="flex items-center gap-2">
                             <select id="mainUnitSelect" onchange="handleMainUnitChange(this.value)"
-                                    class="bg-slate-800 border border-indigo-400/50 rounded-xl px-3 py-1.5 font-bold text-emerald-300 text-sm sm:text-base focus:outline-none focus:border-emerald-400 cursor-pointer max-w-[200px] sm:max-w-[240px]">
+                                    class="bg-slate-800 border border-indigo-400/50 rounded-xl px-3 py-1.5 font-bold text-emerald-300 text-sm sm:text-base focus:outline-none focus:border-emerald-400 cursor-pointer">
                             </select>
                             <button type="button" onclick="applyMainSelection()"
                                     class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-sm shadow-[0_3px_0_#065f46] flex items-center gap-1 transition"
@@ -477,140 +477,940 @@
             { id: '6-2', label: 'Grade 6-2 (六下)' }
         ];
 
-        function createUnit(id, name, b1, b2, b3) {
+        function createUnit(id, name, b1 = [], b2 = [], b3 = []) {
             return {
                 id,
                 name,
                 reels: [
-                    { items: b1.map((t, i) => ({ id: `${id}_1_${i}`, type: 'text', content: t })) },
-                    { items: b2.map((t, i) => ({ id: `${id}_2_${i}`, type: 'text', content: t })) },
-                    { items: b3.map((t, i) => ({ id: `${id}_3_${i}`, type: 'text', content: t })) }
+                    { items: (b1 || []).map((t, i) => ({ id: `${id}_1_${i}`, type: 'text', content: t })) },
+                    { items: (b2 || []).map((t, i) => ({ id: `${id}_2_${i}`, type: 'text', content: t })) },
+                    { items: (b3 || []).map((t, i) => ({ id: `${id}_3_${i}`, type: 'text', content: t })) }
                 ]
             };
         }
 
-        let appData = null;
+        function buildDefaultData() {
+            return {
+                gallery: [],
+                semesters: {
+                    '3-1': [
+                        createUnit('3-1-u1', 'U1', ['Hello,', 'Hi,', 'Good morning,'], ['I am', "I'm", 'My name is'], ['Amy.', 'Tom.', 'Ben.', 'Sara.']),
+                        createUnit('3-1-u2', 'U2', ['What', 'How'], ['is', 'are'], ['your name?', 'you?', 'this?']),
+                        createUnit('3-1-r1', 'R1', ['Hi,', 'Hello,'], ['I am', 'Are you'], ['Kevin?', 'Lisa.', 'fine?']),
+                        createUnit('3-1-u3', 'U3', ['This is', 'It is'], ['a red', 'a blue', 'a yellow', 'a green'], ['pen.', 'book.', 'bag.', 'ruler.']),
+                        createUnit('3-1-u4', 'U4', ['I', 'You'], ['have', 'see'], ['two cats.', 'three dogs.', 'five birds.', 'one fish.']),
+                        createUnit('3-1-r2', 'R2', ['It is', 'I see'], ['a big', 'a small'], ['apple.', 'cat.', 'book.', 'dog.'])
+                    ],
+                    '3-2': [
+                        createUnit('3-2-u1', 'U1', ['He is', 'She is'], ['my', 'a'], ['father.', 'mother.', 'brother.', 'sister.']),
+                        createUnit('3-2-u2', 'U2', ['Who', 'What'], ['is', 'are'], ['he?', 'she?', 'they?']),
+                        createUnit('3-2-r1', 'R1', ['He is', 'She is'], ['tall.', 'short.', 'happy.', 'cute.']),
+                        createUnit('3-2-u3', 'U3', ['I', 'We'], ['can', "can't"], ['swim.', 'jump.', 'run.', 'sing.']),
+                        createUnit('3-2-u4', 'U4', ['Can', 'Do'], ['you', 'he', 'she'], ['dance?', 'draw?', 'read?', 'fly?']),
+                        createUnit('3-2-r2', 'R2', ['My brother', 'My sister'], ['can', 'likes to'], ['swim.', 'sing.', 'run.', 'dance.'])
+                    ],
+                    '4-1': [
+                        createUnit('4-1-u1', 'U1', ['I', 'He', 'She'], ['like', 'likes', "don't like"], ['apples.', 'bananas.', 'oranges.', 'grapes.']),
+                        createUnit('4-1-u2', 'U2', ['Do', 'Does'], ['you', 'he', 'she'], ['like milk?', 'want juice?', 'like pizza?']),
+                        createUnit('4-1-r1', 'R1', ['We', 'They'], ['want', 'like'], ['ice cream.', 'cake.', 'water.', 'tea.']),
+                        createUnit('4-1-u3', 'U3', ['The cat', 'The ball', 'My book'], ['is on', 'is in', 'is under'], ['the box.', 'the desk.', 'the chair.', 'the bed.']),
+                        createUnit('4-1-u4', 'U4', ['Where', 'What'], ['is', 'are'], ['my bag?', 'the dog?', 'your shoes?']),
+                        createUnit('4-1-r2', 'R2', ['It is', 'They are'], ['in', 'on', 'under'], ['the room.', 'the table.', 'the sofa.'])
+                    ],
+                    '4-2': [
+                        createUnit('4-2-u1', 'U1', ['It is', "It's"], ['sunny', 'rainy', 'cloudy', 'windy'], ['today.', 'now.', 'in Taipei.']),
+                        createUnit('4-2-u2', 'U2', ['How is', "What's"], ['the weather', 'it'], ['today?', 'like?', 'outside?']),
+                        createUnit('4-2-r1', 'R1', ['It is', 'Is it'], ['hot', 'cold', 'warm', 'cool'], ['today?', 'today.', 'now.']),
+                        createUnit('4-2-u3', 'U3', ['I am', 'He is', 'She is'], ['reading', 'writing', 'eating', 'sleeping'], ['now.', 'in the room.', 'at home.']),
+                        createUnit('4-2-u4', 'U4', ['What', 'Where'], ['are you', 'is he', 'is she'], ['doing?', 'going?', 'playing?']),
+                        createUnit('4-2-r2', 'R2', ['They are', 'We are'], ['playing', 'studying', 'cooking'], ['at school.', 'in the park.', 'now.'])
+                    ],
+                    '5-1': [
+                        createUnit('5-1-u1', 'U1', ['I', 'He', 'She'], ['get up', 'gets up', 'go to school'], ['at 7:00.', 'at 7:30.', 'every day.']),
+                        createUnit('5-1-u2', 'U2', ['What time', 'When'], ['do you', 'does he', 'does she'], ['eat lunch?', 'go home?', 'go to bed?']),
+                        createUnit('5-1-r1', 'R1', ['We', 'They'], ['have class', 'play sports', 'watch TV'], ['at 4:00.', 'in the afternoon.', 'at night.']),
+                        createUnit('5-1-u3', 'U3', ['I', 'He', 'She'], ['like', 'likes'], ['English.', 'math.', 'art.', 'music.', 'PE.']),
+                        createUnit('5-1-u4', 'U4', ['What subject', 'Which class'], ['do you', 'does she'], ['like?', 'have today?']),
+                        createUnit('5-1-r2', 'R2', ['My favorite', 'His favorite'], ['subject is', 'class is'], ['science.', 'English.', 'PE.', 'music.'])
+                    ],
+                    '5-2': [
+                        createUnit('5-2-u1', 'U1', ['I', 'We', 'They'], ['go to the park', 'visit grandma', 'play basketball'], ['on Sunday.', 'on Saturday.', 'on weekends.']),
+                        createUnit('5-2-u2', 'U2', ['What', 'Where'], ['do you do', 'does he do'], ['on Monday?', 'on Friday?', 'after school?']),
+                        createUnit('5-2-r1', 'R1', ['Today is', 'Tomorrow is'], ['Monday.', 'Wednesday.', 'Friday.', 'Sunday.']),
+                        createUnit('5-2-u3', 'U3', ['I', 'He', 'She'], ['have a', 'has a'], ['headache.', 'toothache.', 'fever.', 'cold.']),
+                        createUnit('5-2-u4', 'U4', ['What is', "What's"], ['wrong', 'the matter'], ['with you?', 'with him?', 'with her?']),
+                        createUnit('5-2-r2', 'R2', ['You should', 'He should'], ['take a rest.', 'drink water.', 'see a doctor.'])
+                    ],
+                    '6-1': [
+                        createUnit('6-1-u1', 'U1', ['I', 'He', 'She'], ['was', 'were'], ['at home.', 'at school.', 'in the park.']),
+                        createUnit('6-1-u2', 'U2', ['Where', 'Who'], ['were you', 'was he', 'was she'], ['yesterday?', 'last night?', 'last Sunday?']),
+                        createUnit('6-1-r1', 'R1', ['We', 'They'], ['were', "weren't"], ['happy yesterday.', 'at the zoo.', 'busy last week.']),
+                        createUnit('6-1-u3', 'U3', ['I', 'He', 'She'], ['played', 'watched', 'visited', 'cleaned'], ['games yesterday.', 'a movie.', 'the museum.', 'my room.']),
+                        createUnit('6-1-u4', 'U4', ['What did', 'Where did'], ['you', 'he', 'she'], ['do yesterday?', 'go last weekend?']),
+                        createUnit('6-1-r2', 'R2', ['We', 'They'], ['went to', 'ate', 'saw'], ['the beach.', 'great food.', 'a show.'])
+                    ],
+                    '6-2': [
+                        createUnit('6-2-u1', 'U1', ['I', 'He', 'She'], ['am going to', 'is going to'], ['travel', 'camp', 'hike', 'study']),
+                        createUnit('6-2-u2', 'U2', ['What', 'Where'], ['are you', 'is he', 'is she'], ['going to do?', 'going tomorrow?']),
+                        createUnit('6-2-r1', 'R1', ['We', 'They'], ['will', 'are going to'], ['visit Japan.', 'go fishing.', 'have a party.']),
+                        createUnit('6-2-u3', 'U3', ['An elephant', 'A cheetah', 'A giraffe'], ['is bigger than', 'is faster than', 'is taller than'], ['a dog.', 'a turtle.', 'a lion.']),
+                        createUnit('6-2-u4', 'U4', ['Which is', 'Who is'], ['taller,', 'faster,', 'stronger,'], ['Tom or Ben?', 'a cat or a tiger?']),
+                        createUnit('6-2-r2', 'R2', ['I want to', 'She wants to'], ['be a teacher.', 'be a doctor.', 'help people.', 'travel the world.'])
+                    ]
+                }
+            };
+        }
+
+        let appData = buildDefaultData();
         let currentSemesterId = '3-1';
         let currentUnitIndex = 0;
         let activeTab = 0;
-
         let isSpinning = false;
         let timerInterval = null;
         let timeLeft = 15;
-        let isTimerPaused = false;
+        let isPaused = false;
         let soundEnabled = true;
-        let scores = { pass: 0, retry: 0 };
+        let scorePass = 0;
+        let scoreRetry = 0;
 
-        function buildDefaultData() {
-            return {
-// ... existing code ... -->
+        // ==========================================
+        // 2. Audio Synthesizer (Tone.js)
+        // ==========================================
+        let synth = null;
+        function ensureAudio() {
+            if (!soundEnabled) return;
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') {
+                        Tone.start();
+                    }
+                    if (!synth) {
+                        synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    }
+                }
+            } catch (e) {
+                console.warn('Audio init skipped:', e);
+            }
+        }
+
+        function playTickSound() {
+            if (!soundEnabled) return;
+            ensureAudio();
+            if (synth) synth.triggerAttackRelease('C5', '32n');
+        }
+
+        function playStopSound(index) {
+            if (!soundEnabled) return;
+            ensureAudio();
+            const notes = ['E5', 'G5', 'C6'];
+            if (synth) synth.triggerAttackRelease(notes[index] || 'C5', '16n');
+        }
+
+        function playPassSound() {
+            if (!soundEnabled) return;
+            ensureAudio();
+            if (synth) {
+                const now = Tone.now();
+                synth.triggerAttackRelease('C5', '16n', now);
+                synth.triggerAttackRelease('E5', '16n', now + 0.08);
+                synth.triggerAttackRelease('G5', '16n', now + 0.16);
+                synth.triggerAttackRelease('C6', '8n', now + 0.24);
+            }
+        }
+
+        function playRetrySound() {
+            if (!soundEnabled) return;
+            ensureAudio();
+            if (synth) {
+                const now = Tone.now();
+                synth.triggerAttackRelease('E4', '16n', now);
+                synth.triggerAttackRelease('C4', '8n', now + 0.12);
+            }
+        }
+
+        function playTimeUpSound() {
+            if (!soundEnabled) return;
+            ensureAudio();
+            if (synth) {
+                const now = Tone.now();
+                synth.triggerAttackRelease('A4', '16n', now);
+                synth.triggerAttackRelease('A4', '16n', now + 0.15);
+                synth.triggerAttackRelease('A4', '8n', now + 0.30);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            if (icon) {
+                icon.className = soundEnabled ? 'fa-solid fa-volume-high text-lg' : 'fa-solid fa-volume-xmark text-lg text-rose-400';
+            }
+            showToast(soundEnabled ? 'Sound On' : 'Sound Off', soundEnabled ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-700 text-slate-200 border-slate-500');
+        }
+
+        // ==========================================
+        // 3. Data Persistence & GitHub Sync
+        // ==========================================
+        const STORAGE_KEY = 'efl_slot_machine_v3';
+
+        function saveToLocalStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.warn('LocalStorage save failed:', e);
+            }
+        }
+
+        function loadFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.semesters) {
+                        appData = parsed;
+                        if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                    }
+                }
+            } catch (e) {
+                console.warn('LocalStorage load failed:', e);
+            }
+        }
+
+        async function loadFromGitHubJson() {
+            try {
+                const response = await fetch('./slot-data.json?t=' + Date.now());
+                if (response.ok) {
+                    const remoteData = await response.json();
+                    if (remoteData && remoteData.semesters) {
+                        appData = remoteData;
+                        if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                        saveToLocalStorage();
+                        populateSemesterDropdowns();
+                        populateUnitDropdowns();
+                        renderReadyReels();
+                    }
+                }
+            } catch (e) {
+                // Silent fallback to local/default data if slot-data.json is not present
+            }
+        }
+
+        function exportDataForGitHub() {
+            try {
+                const jsonStr = JSON.stringify(appData, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'slot-data.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Downloaded slot-data.json!', 'bg-emerald-600 text-white border-emerald-400');
+            } catch (e) {
+                showToast('Export failed', 'bg-rose-600 text-white border-rose-400');
+            }
+        }
+
+        function importDataFromJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && imported.semesters) {
+                        appData = imported;
+                        if (!Array.isArray(appData.gallery)) appData.gallery = [];
+                        saveToLocalStorage();
+                        populateSemesterDropdowns();
+                        populateUnitDropdowns();
+                        renderSettingsContent();
+                        renderReadyReels();
+                        showToast('Imported slot-data.json!', 'bg-emerald-600 text-white border-emerald-400');
+                    } else {
+                        showToast('Invalid JSON format', 'bg-rose-600 text-white border-rose-400');
+                    }
+                } catch (err) {
+                    showToast('Error reading JSON file', 'bg-rose-600 text-white border-rose-400');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function resetToDefaultData() {
+            appData = buildDefaultData();
+            currentSemesterId = '3-1';
+            currentUnitIndex = 0;
+            saveToLocalStorage();
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
+            renderSettingsContent();
+            renderReadyReels();
+            showToast('Reset to default words!', 'bg-amber-600 text-white border-amber-400');
+        }
+
+        // ==========================================
+        // 4. Semester & Unit Selection Handlers
+        // ==========================================
         function getCurrentUnit() {
-            if (!appData) appData = buildDefaultData();
-            const units = appData.semesters[currentSemesterId];
-            if (!units || units.length === 0) {
-                appData.semesters[currentSemesterId] = buildDefaultData().semesters[currentSemesterId];
-                currentUnitIndex = 0;
+            if (!appData || !appData.semesters) appData = buildDefaultData();
+            const units = appData.semesters[currentSemesterId] || [];
+            if (units.length === 0) {
+                appData.semesters[currentSemesterId] = [createUnit(`${currentSemesterId}-u1`, 'U1', ['I'], ['like'], ['apples.'])];
             }
             if (currentUnitIndex >= appData.semesters[currentSemesterId].length) {
                 currentUnitIndex = 0;
             }
             return appData.semesters[currentSemesterId][currentUnitIndex];
         }
-// ... existing code ... -->
-            if (!loaded) {
-                try {
-                    const saved = localStorage.getItem('sentence_slot_efl_v4');
-                    if (saved) {
-                        const parsed = JSON.parse(saved);
-                        if (parsed && parsed.semesters) {
-                            appData = parsed;
-                            if (!Array.isArray(appData.gallery)) appData.gallery = [];
-                        }
-                    }
-                } catch (e) {
-                    console.error("Failed to load data:", e);
-                }
+
+        function populateSemesterDropdowns() {
+            const mainSem = document.getElementById('mainSemesterSelect');
+            const modalSem = document.getElementById('modalSemesterSelect');
+            const optionsHtml = SEMESTERS_META.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
+            if (mainSem) {
+                mainSem.innerHTML = optionsHtml;
+                mainSem.value = currentSemesterId;
             }
-
-            if (!appData) {
-                appData = buildDefaultData();
+            if (modalSem) {
+                modalSem.innerHTML = optionsHtml;
+                modalSem.value = currentSemesterId;
             }
-
-            // Ensure all 8 semesters have the 6 standard units (U1, U2, R1, U3, U4, R2)
-            const defaultBase = buildDefaultData();
-            SEMESTERS_META.forEach(s => {
-                if (!appData.semesters[s.id] || appData.semesters[s.id].length === 0) {
-                    appData.semesters[s.id] = defaultBase.semesters[s.id];
-                }
-            });
-
-            populateSemesterDropdowns();
-            populateUnitDropdowns();
-            updateGalleryCountUI();
-            updateTimerDisplay(parseInt(document.getElementById('timeSetting').value) || 15);
         }
 
-        function saveData() {
-            try {
-                localStorage.setItem('sentence_slot_efl_v4', JSON.stringify(appData));
-            } catch (e) {
-                showToast('Browser cache full! Download slot-data.json for GitHub.', 'warning');
+        function populateUnitDropdowns() {
+            if (!appData || !appData.semesters) appData = buildDefaultData();
+            const units = appData.semesters[currentSemesterId] || [];
+            if (currentUnitIndex >= units.length) currentUnitIndex = 0;
+
+            const mainUnit = document.getElementById('mainUnitSelect');
+            const modalUnit = document.getElementById('modalUnitSelect');
+            const optionsHtml = units.map((u, idx) => `<option value="${idx}">${u.name}</option>`).join('');
+
+            if (mainUnit) {
+                mainUnit.innerHTML = optionsHtml;
+                mainUnit.value = String(currentUnitIndex);
             }
-            updateGalleryCountUI();
-        }
-// ... existing code ... -->
-        function handleMainUnitChange(unitIdx) {
-            currentUnitIndex = parseInt(unitIdx, 10) || 0;
-            populateUnitDropdowns();
-            resetReelDisplayToReady();
+            if (modalUnit) {
+                modalUnit.innerHTML = optionsHtml;
+                modalUnit.value = String(currentUnitIndex);
+            }
         }
 
-        function applyMainSelection() {
-            const semSel = document.getElementById('mainSemesterSelect');
-            const unitSel = document.getElementById('mainUnitSelect');
-            if (semSel) currentSemesterId = semSel.value;
-            if (unitSel) currentUnitIndex = parseInt(unitSel.value, 10) || 0;
-            populateSemesterDropdowns();
-            populateUnitDropdowns();
-            resetReelDisplayToReady();
-            const semObj = SEMESTERS_META.find(s => s.id === currentSemesterId);
-            const unitObj = getCurrentUnit();
-            showToast(`Switched to ${semObj ? semObj.label : currentSemesterId} - ${unitObj.name}`, 'success');
-        }
-
-        function handleModalSemesterChange(semesterId) {
-            currentSemesterId = semesterId;
+        function handleMainSemesterChange(semId) {
+            currentSemesterId = semId;
             currentUnitIndex = 0;
             populateSemesterDropdowns();
             populateUnitDropdowns();
-            resetReelDisplayToReady();
-            if (typeof activeTab === 'number') {
-                renderReelEditorPanel(activeTab);
-            }
+            renderReadyReels();
+            const unit = getCurrentUnit();
+            showToast(`Switched to ${semId} - ${unit.name}`, 'bg-indigo-600 text-white border-indigo-400');
+        }
+
+        function handleMainUnitChange(unitIdx) {
+            currentUnitIndex = parseInt(unitIdx, 10) || 0;
+            populateUnitDropdowns();
+            renderReadyReels();
+            const unit = getCurrentUnit();
+            showToast(`Switched to ${currentSemesterId} - ${unit.name}`, 'bg-emerald-600 text-white border-emerald-400');
+        }
+
+        function applyMainSelection() {
+            const mainSem = document.getElementById('mainSemesterSelect');
+            const mainUnit = document.getElementById('mainUnitSelect');
+            if (mainSem) currentSemesterId = mainSem.value;
+            if (mainUnit) currentUnitIndex = parseInt(mainUnit.value, 10) || 0;
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
+            renderReadyReels();
+            const unit = getCurrentUnit();
+            showToast(`Loaded ${currentSemesterId} (${unit.name})`, 'bg-emerald-600 text-white border-emerald-400');
+        }
+
+        function handleModalSemesterChange(semId) {
+            currentSemesterId = semId;
+            currentUnitIndex = 0;
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
+            renderSettingsContent();
+            renderReadyReels();
         }
 
         function handleModalUnitChange(unitIdx) {
             currentUnitIndex = parseInt(unitIdx, 10) || 0;
             populateUnitDropdowns();
-            resetReelDisplayToReady();
-            if (typeof activeTab === 'number') {
-                renderReelEditorPanel(activeTab);
-            }
+            renderSettingsContent();
+            renderReadyReels();
         }
 
         function applyModalSelection() {
-            const semSel = document.getElementById('modalSemesterSelect');
-            const unitSel = document.getElementById('modalUnitSelect');
-            if (semSel) currentSemesterId = semSel.value;
-            if (unitSel) currentUnitIndex = parseInt(unitSel.value, 10) || 0;
+            const modalSem = document.getElementById('modalSemesterSelect');
+            const modalUnit = document.getElementById('modalUnitSelect');
+            if (modalSem) currentSemesterId = modalSem.value;
+            if (modalUnit) currentUnitIndex = parseInt(modalUnit.value, 10) || 0;
             populateSemesterDropdowns();
             populateUnitDropdowns();
-            resetReelDisplayToReady();
-            if (typeof activeTab === 'number') {
-                renderReelEditorPanel(activeTab);
-            }
-            const semObj = SEMESTERS_META.find(s => s.id === currentSemesterId);
-            const unitObj = getCurrentUnit();
-            showToast(`Editing ${semObj ? semObj.label : currentSemesterId} - ${unitObj.name}`, 'info');
+            renderSettingsContent();
+            renderReadyReels();
+            const unit = getCurrentUnit();
+            showToast(`Editing ${currentSemesterId} (${unit.name})`, 'bg-emerald-600 text-white border-emerald-400');
         }
-// ... existing code ... -->
+
+        // ==========================================
+        // 5. Slot Machine Logic (Fast Spin & Timer)
+        // ==========================================
+        function renderReadyReels() {
+            stopTimer();
+            const secInput = document.getElementById('timeSetting');
+            const initialSec = secInput ? (parseInt(secInput.value, 10) || 15) : 15;
+            updateTimerDisplay(initialSec);
+            setJudgeButtonsEnabled(false);
+
+            for (let i = 0; i < 3; i++) {
+                const contentEl = document.getElementById(`reelContent${i}`);
+                if (contentEl) {
+                    contentEl.classList.remove('spinning-blur', 'stop-pop');
+                    contentEl.innerHTML = `
+                        <span class="text-4xl mb-2">❓</span>
+                        <span class="text-xl font-bold text-slate-400">Ready</span>
+                    `;
+                }
+            }
+        }
+
+        function renderReelItem(containerEl, item, animatePop = false) {
+            if (!containerEl) return;
+            containerEl.classList.remove('spinning-blur', 'stop-pop');
+            if (animatePop) {
+                void containerEl.offsetWidth;
+                containerEl.classList.add('stop-pop');
+            }
+
+            if (!item) {
+                containerEl.innerHTML = `<span class="text-xl font-bold text-slate-400">Empty</span>`;
+                return;
+            }
+
+            if (item.type === 'image') {
+                containerEl.innerHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center">
+                        <img src="${item.content}" alt="${item.label || 'Picture'}" class="max-h-36 sm:max-h-40 w-auto object-contain rounded-lg shadow-sm">
+                        ${item.label ? `<span class="mt-2 text-lg sm:text-xl font-black text-slate-800 leading-tight">${escapeHtml(item.label)}</span>` : ''}
+                    </div>
+                `;
+            } else {
+                const len = (item.content || '').length;
+                const sizeClass = len > 16 ? 'text-xl sm:text-2xl' : (len > 10 ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl');
+                containerEl.innerHTML = `
+                    <span class="${sizeClass} font-black text-slate-800 break-words leading-snug px-1">${escapeHtml(item.content)}</span>
+                `;
+            }
+        }
+
+        function startSpin() {
+            if (isSpinning) return;
+            ensureAudio();
+
+            const unit = getCurrentUnit();
+            for (let i = 0; i < 3; i++) {
+                if (!unit.reels[i] || unit.reels[i].items.length === 0) {
+                    showToast(`Box ${i + 1} is empty! Add words or pictures first.`, 'bg-rose-600 text-white border-rose-400');
+                    return;
+                }
+            }
+
+            isSpinning = true;
+            stopTimer();
+            setJudgeButtonsEnabled(false);
+            const spinBtn = document.getElementById('spinBtn');
+            if (spinBtn) spinBtn.disabled = true;
+
+            // Pick final random items
+            const chosenItems = [0, 1, 2].map(idx => {
+                const list = unit.reels[idx].items;
+                return list[Math.floor(Math.random() * list.length)];
+            });
+
+            // Fast cycling intervals
+            const cycleIntervals = [0, 1, 2].map(idx => {
+                const contentEl = document.getElementById(`reelContent${idx}`);
+                if (contentEl) contentEl.classList.add('spinning-blur');
+                const list = unit.reels[idx].items;
+                return setInterval(() => {
+                    const randItem = list[Math.floor(Math.random() * list.length)];
+                    if (contentEl) {
+                        if (randItem.type === 'image') {
+                            contentEl.innerHTML = `<img src="${randItem.content}" class="max-h-32 w-auto object-contain rounded-lg">`;
+                        } else {
+                            contentEl.innerHTML = `<span class="text-2xl sm:text-3xl font-black text-slate-700">${escapeHtml(randItem.content)}</span>`;
+                        }
+                    }
+                    playTickSound();
+                }, 55);
+            });
+
+            // Ultra-fast sequential stops: 280ms, 480ms, 680ms
+            const stopDelays = [280, 480, 680];
+            stopDelays.forEach((delay, idx) => {
+                setTimeout(() => {
+                    clearInterval(cycleIntervals[idx]);
+                    const contentEl = document.getElementById(`reelContent${idx}`);
+                    renderReelItem(contentEl, chosenItems[idx], true);
+                    playStopSound(idx);
+
+                    if (idx === 2) {
+                        isSpinning = false;
+                        if (spinBtn) spinBtn.disabled = false;
+                        setJudgeButtonsEnabled(true);
+                        startCountdown();
+                    }
+                }, delay);
+            });
+        }
+
+        function setJudgeButtonsEnabled(enabled) {
+            const passBtn = document.getElementById('passBtn');
+            const retryBtn = document.getElementById('retryBtn');
+            if (passBtn) passBtn.disabled = !enabled;
+            if (retryBtn) retryBtn.disabled = !enabled;
+        }
+
+        // ==========================================
+        // 6. Countdown Timer & Judging
+        // ==========================================
+        function startCountdown() {
+            stopTimer();
+            const secInput = document.getElementById('timeSetting');
+            timeLeft = secInput ? Math.max(3, Math.min(120, parseInt(secInput.value, 10) || 15)) : 15;
+            isPaused = false;
+
+            const pauseBtn = document.getElementById('pauseTimerBtn');
+            const pauseIcon = document.getElementById('pauseIcon');
+            if (pauseBtn) pauseBtn.classList.remove('hidden');
+            if (pauseIcon) pauseIcon.className = 'fa-solid fa-pause';
+
+            updateTimerDisplay(timeLeft);
+
+            timerInterval = setInterval(() => {
+                if (isPaused) return;
+                timeLeft--;
+                updateTimerDisplay(timeLeft);
+
+                if (timeLeft > 0 && timeLeft <= 5) {
+                    playTickSound();
+                }
+
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    playTimeUpSound();
+                    showToast("Time's up!", 'bg-rose-600 text-white border-rose-400');
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            const pauseBtn = document.getElementById('pauseTimerBtn');
+            if (pauseBtn) pauseBtn.classList.add('hidden');
+        }
+
+        function togglePauseTimer() {
+            isPaused = !isPaused;
+            const pauseIcon = document.getElementById('pauseIcon');
+            if (pauseIcon) {
+                pauseIcon.className = isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+            }
+        }
+
+        function updateTimerDisplay(seconds) {
+            const display = document.getElementById('timerDisplay');
+            const box = document.getElementById('timerDisplayBox');
+            if (display) display.textContent = Math.max(0, seconds);
+            if (box && display) {
+                if (seconds <= 5 && seconds > 0) {
+                    box.className = 'bg-amber-950 px-5 py-1.5 rounded-xl border border-amber-500 flex items-center gap-2.5 min-w-[145px] justify-center transition-colors duration-300';
+                    display.className = 'text-3xl font-black text-amber-400 tabular-nums';
+                } else if (seconds <= 0) {
+                    box.className = 'bg-rose-950 px-5 py-1.5 rounded-xl border border-rose-500 flex items-center gap-2.5 min-w-[145px] justify-center transition-colors duration-300';
+                    display.className = 'text-3xl font-black text-rose-400 tabular-nums';
+                } else {
+                    box.className = 'bg-slate-950 px-5 py-1.5 rounded-xl border border-slate-700 flex items-center gap-2.5 min-w-[145px] justify-center transition-colors duration-300';
+                    display.className = 'text-3xl font-black text-emerald-400 tabular-nums';
+                }
+            }
+        }
+
+        function handleJudge(result) {
+            stopTimer();
+            setJudgeButtonsEnabled(false);
+
+            if (result === 'pass') {
+                scorePass++;
+                const el = document.getElementById('scorePass');
+                if (el) el.textContent = scorePass;
+                playPassSound();
+                showToast('Great job! PASS! 🎉', 'bg-emerald-600 text-white border-emerald-400');
+            } else {
+                scoreRetry++;
+                const el = document.getElementById('scoreRetry');
+                if (el) el.textContent = scoreRetry;
+                playRetrySound();
+                showToast('Nice try! TRY AGAIN! 💪', 'bg-amber-600 text-white border-amber-400');
+            }
+        }
+
+        function resetScore() {
+            scorePass = 0;
+            scoreRetry = 0;
+            const p = document.getElementById('scorePass');
+            const r = document.getElementById('scoreRetry');
+            if (p) p.textContent = '0';
+            if (r) r.textContent = '0';
+            showToast('Score reset to 0', 'bg-slate-700 text-white border-slate-500');
+        }
+
+        // ==========================================
+        // 7. Admin Password & Settings Modal
+        // ==========================================
+        function openSettingsModal(tabIdx = 0) {
+            pendingTabIndex = tabIdx;
+            if (!isAdminUnlocked) {
+                const pwdModal = document.getElementById('passwordModal');
+                const pwdInput = document.getElementById('adminPasswordInput');
+                const errMsg = document.getElementById('passwordErrorMsg');
+                if (errMsg) errMsg.textContent = '';
+                if (pwdInput) pwdInput.value = '';
+                if (pwdModal) pwdModal.classList.remove('hidden');
+                setTimeout(() => { if (pwdInput) pwdInput.focus(); }, 50);
+                return;
+            }
+            showSettingsModalDirect(tabIdx);
+        }
+
+        function closePasswordModal() {
+            const pwdModal = document.getElementById('passwordModal');
+            if (pwdModal) pwdModal.classList.add('hidden');
+        }
+
+        function verifyAdminPassword() {
+            const pwdInput = document.getElementById('adminPasswordInput');
+            const errMsg = document.getElementById('passwordErrorMsg');
+            if (!pwdInput) return;
+
+            if (pwdInput.value === ADMIN_PASS) {
+                isAdminUnlocked = true;
+                closePasswordModal();
+                showSettingsModalDirect(pendingTabIndex);
+            } else {
+                if (errMsg) errMsg.textContent = 'Incorrect password';
+                pwdInput.value = '';
+                pwdInput.focus();
+            }
+        }
+
+        function showSettingsModalDirect(tabIdx) {
+            const modal = document.getElementById('settingsModal');
+            if (modal) modal.classList.remove('hidden');
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
+            switchTab(tabIdx);
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            if (modal) modal.classList.add('hidden');
+            saveToLocalStorage();
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const tabs = [0, 1, 2, 'gallery'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(t === 'gallery' ? 'tabBtnGallery' : `tabBtn${t}`);
+                if (!btn) return;
+                if (t === tab) {
+                    btn.className = 'tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition bg-white text-indigo-700 border-t border-x border-slate-200' + (t === 'gallery' ? ' flex items-center gap-1.5 ml-auto' : '');
+                } else {
+                    btn.className = 'tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition text-slate-600 hover:bg-white/50' + (t === 'gallery' ? ' flex items-center gap-1.5 ml-auto' : '');
+                }
+            });
+
+            const reelPanel = document.getElementById('reelEditorPanel');
+            const galleryPanel = document.getElementById('galleryPanel');
+            if (tab === 'gallery') {
+                if (reelPanel) reelPanel.classList.add('hidden');
+                if (galleryPanel) galleryPanel.classList.remove('hidden');
+            } else {
+                if (reelPanel) reelPanel.classList.remove('hidden');
+                if (galleryPanel) galleryPanel.classList.add('hidden');
+            }
+            renderSettingsContent();
+        }
+
+        function renderSettingsContent() {
+            const galleryCountEl = document.getElementById('galleryCount');
+            if (galleryCountEl) galleryCountEl.textContent = appData.gallery.length;
+
+            if (activeTab === 'gallery') {
+                renderGalleryGrid();
+            } else {
+                renderReelItemsGrid(activeTab);
+            }
+        }
+
+        function renderReelItemsGrid(reelIdx) {
+            const unit = getCurrentUnit();
+            const items = (unit.reels[reelIdx] && unit.reels[reelIdx].items) ? unit.reels[reelIdx].items : [];
+            const countEl = document.getElementById('currentReelItemCount');
+            if (countEl) countEl.textContent = items.length;
+
+            const grid = document.getElementById('reelItemsGrid');
+            if (!grid) return;
+
+            if (items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 font-bold">No items yet. Add words or pictures above!</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map((item, idx) => `
+                <div class="relative group bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col items-center justify-center min-h-[110px] text-center shadow-sm">
+                    <button type="button" onclick="removeReelItem(${reelIdx}, ${idx})" title="Remove"
+                            class="absolute top-1.5 right-1.5 bg-rose-500 hover:bg-rose-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center shadow">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    ${item.type === 'image'
+                        ? `<img src="${item.content}" class="max-h-16 w-auto object-contain rounded mb-1">
+                           <span class="text-xs font-bold text-slate-700 truncate w-full">${escapeHtml(item.label || '')}</span>`
+                        : `<span class="text-base font-black text-slate-800 break-words w-full">${escapeHtml(item.content)}</span>`
+                    }
+                </div>
+            `).join('');
+        }
+
+        function addTextItem() {
+            if (typeof activeTab !== 'number') return;
+            const input = document.getElementById('newTextItemInput');
+            if (!input) return;
+            const val = input.value.trim();
+            if (!val) return;
+
+            const unit = getCurrentUnit();
+            unit.reels[activeTab].items.push({
+                id: 'txt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'text',
+                content: val
+            });
+            input.value = '';
+            saveToLocalStorage();
+            renderReelItemsGrid(activeTab);
+            showToast(`Added "${val}" to Box ${activeTab + 1}`, 'bg-indigo-600 text-white border-indigo-400');
+        }
+
+        function removeReelItem(reelIdx, itemIdx) {
+            const unit = getCurrentUnit();
+            unit.reels[reelIdx].items.splice(itemIdx, 1);
+            saveToLocalStorage();
+            renderReelItemsGrid(reelIdx);
+        }
+
+        function clearCurrentReelItems() {
+            if (typeof activeTab !== 'number') return;
+            const unit = getCurrentUnit();
+            unit.reels[activeTab].items = [];
+            saveToLocalStorage();
+            renderReelItemsGrid(activeTab);
+            showToast(`Cleared Box ${activeTab + 1}`, 'bg-slate-700 text-white border-slate-500');
+        }
+
+        // ==========================================
+        // 8. Picture Gallery & Image Compression
+        // ==========================================
+        function compressImageFile(file, maxDim = 420) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/webp', 0.82));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleImageUpload(event, alsoAddToCurrentReel) {
+            const files = Array.from(event.target.files || []);
+            if (files.length === 0) return;
+
+            for (const file of files) {
+                try {
+                    const dataUrl = await compressImageFile(file);
+                    const defaultLabel = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ');
+                    const picObj = {
+                        id: 'pic_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        content: dataUrl,
+                        label: defaultLabel
+                    };
+                    appData.gallery.unshift(picObj);
+
+                    if (alsoAddToCurrentReel && typeof activeTab === 'number') {
+                        const unit = getCurrentUnit();
+                        unit.reels[activeTab].items.push({
+                            id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                            type: 'image',
+                            content: picObj.content,
+                            label: picObj.label
+                        });
+                    }
+                } catch (err) {
+                    console.error('Image upload error:', err);
+                }
+            }
+
+            event.target.value = '';
+            saveToLocalStorage();
+            renderSettingsContent();
+            showToast(`Uploaded ${files.length} picture(s)!`, 'bg-emerald-600 text-white border-emerald-400');
+        }
+
+        function renderGalleryGrid() {
+            const grid = document.getElementById('galleryGrid');
+            if (!grid) return;
+
+            if (appData.gallery.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400 font-bold">No pictures uploaded yet. Click "Upload Pictures" above!</div>`;
+                return;
+            }
+
+            grid.innerHTML = appData.gallery.map((pic, idx) => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 flex flex-col justify-between shadow-sm relative">
+                    <button type="button" onclick="deleteGalleryPicture(${idx})" title="Delete Picture"
+                            class="absolute top-2 right-2 bg-rose-500 hover:bg-rose-600 text-white w-6 h-6 rounded-full text-xs flex items-center justify-center shadow">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <div class="h-28 flex items-center justify-center bg-slate-50 rounded-xl mb-2 p-1">
+                        <img src="${pic.content}" class="max-h-24 w-auto object-contain rounded">
+                    </div>
+                    <input type="text" value="${escapeHtml(pic.label || '')}" onchange="updateGalleryLabel(${idx}, this.value)"
+                           placeholder="Word label (optional)"
+                           class="w-full border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-center text-slate-700 mb-2 focus:outline-none focus:border-indigo-500">
+                    <div class="grid grid-cols-3 gap-1">
+                        <button type="button" onclick="addGalleryPicToReel(${idx}, 0)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1 rounded-lg text-xs transition">+ Box 1</button>
+                        <button type="button" onclick="addGalleryPicToReel(${idx}, 1)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1 rounded-lg text-xs transition">+ Box 2</button>
+                        <button type="button" onclick="addGalleryPicToReel(${idx}, 2)" class="bg-indigo-100 hover:bg-indigo-600 hover:text-white text-indigo-800 font-bold py-1 rounded-lg text-xs transition">+ Box 3</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateGalleryLabel(picIdx, newLabel) {
+            if (appData.gallery[picIdx]) {
+                appData.gallery[picIdx].label = newLabel.trim();
+                saveToLocalStorage();
+            }
+        }
+
+        function addGalleryPicToReel(picIdx, reelIdx) {
+            const pic = appData.gallery[picIdx];
+            if (!pic) return;
+            const unit = getCurrentUnit();
+            unit.reels[reelIdx].items.push({
+                id: 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: 'image',
+                content: pic.content,
+                label: pic.label || ''
+            });
+            saveToLocalStorage();
+            showToast(`Added picture to Box ${reelIdx + 1} (${unit.name})`, 'bg-emerald-600 text-white border-emerald-400');
+        }
+
+        function deleteGalleryPicture(picIdx) {
+            appData.gallery.splice(picIdx, 1);
+            saveToLocalStorage();
+            renderSettingsContent();
+        }
+
+        // ==========================================
+        // 9. Utilities & Initialization
+        // ==========================================
+        let toastTimeout = null;
+        function showToast(message, colorClasses = 'bg-indigo-600 text-white border-indigo-400') {
+            const container = document.getElementById('toastNotification');
+            const content = document.getElementById('toastContent');
+            if (!container || !content) return;
+
+            content.className = `px-6 py-3 rounded-2xl shadow-2xl font-bold text-base sm:text-lg flex items-center gap-3 border-2 ${colorClasses}`;
+            content.textContent = message;
+
+            container.classList.remove('opacity-0', 'translate-y-4');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.remove('opacity-100', 'translate-y-0');
+                container.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function initApp() {
+            loadFromLocalStorage();
+            populateSemesterDropdowns();
+            populateUnitDropdowns();
+            renderReadyReels();
+
+            const timeInput = document.getElementById('timeSetting');
+            if (timeInput) {
+                timeInput.addEventListener('change', () => {
+                    if (!timerInterval) {
+                        const val = Math.max(3, Math.min(120, parseInt(timeInput.value, 10) || 15));
+                        timeInput.value = val;
+                        updateTimerDisplay(val);
+                    }
+                });
+            }
+
+            loadFromGitHubJson();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
