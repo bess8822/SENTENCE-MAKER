@@ -149,9 +149,17 @@
                     <i class="fa-solid fa-book-open text-emerald-400 text-xl"></i>
                     <div>
                         <label for="mainUnitSelect" class="text-[11px] font-bold text-indigo-200 block uppercase">Unit</label>
-                        <select id="mainUnitSelect" onchange="handleMainUnitChange(this.value)"
-                                class="bg-slate-800 border border-indigo-400/50 rounded-xl px-3 py-1.5 font-bold text-emerald-300 text-sm sm:text-base focus:outline-none focus:border-emerald-400 cursor-pointer max-w-[200px] sm:max-w-[240px]">
-                        </select>
+                        <div class="flex items-center gap-2">
+                            <select id="mainUnitSelect" onchange="handleMainUnitChange(this.value)"
+                                    class="bg-slate-800 border border-indigo-400/50 rounded-xl px-3 py-1.5 font-bold text-emerald-300 text-sm sm:text-base focus:outline-none focus:border-emerald-400 cursor-pointer max-w-[200px] sm:max-w-[240px]">
+                            </select>
+                            <button type="button" onclick="applyMainSelection()"
+                                    class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-sm shadow-[0_3px_0_#065f46] flex items-center gap-1 transition"
+                                    title="Switch to selected Grade & Unit">
+                                <i class="fa-solid fa-check"></i>
+                                <span>Go</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -303,6 +311,11 @@
                         <select id="modalUnitSelect" onchange="handleModalUnitChange(this.value)"
                                 class="bg-white border border-indigo-300 rounded-xl px-3 py-1.5 text-sm font-bold text-emerald-700 focus:outline-none focus:border-emerald-500">
                         </select>
+                        <button type="button" onclick="applyModalSelection()"
+                                class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl text-xs shadow transition flex items-center gap-1">
+                            <i class="fa-solid fa-check"></i>
+                            <span>Switch</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -476,63 +489,7 @@
             };
         }
 
-        function buildDefaultData() {
-            return {
-                semesters: {
-                    '3-1': [
-                        createUnit('3-1_u1', 'Unit 1: Greetings & Names', ['Hello!', 'Hi!', 'Good morning!'], ['I am', 'My name is', 'You are'], ['Amy', 'Tom', 'Dino', 'Owen']),
-                        createUnit('3-1_u2', 'Unit 2: Numbers & Age', ['I', 'You', 'He', 'She'], ['am', 'is', 'are'], ['seven', 'eight', 'nine', 'ten']),
-                        createUnit('3-1_u3', 'Unit 3: Colors', ['It', 'This', 'That'], ['is', 'is not'], ['red', 'blue', 'yellow', 'green']),
-                        createUnit('3-1_u4', 'Unit 4: School Things', ['It is', 'This is', 'Is it'], ['a', 'my', 'your'], ['book', 'pen', 'ruler', 'bag'])
-                    ],
-                    '3-2': [
-                        createUnit('3-2_u1', 'Unit 1: Family', ['He', 'She', 'This'], ['is my', 'is your'], ['father', 'mother', 'brother', 'sister']),
-                        createUnit('3-2_u2', 'Unit 2: Animals', ['Look! It is', 'I see', 'Is it'], ['a', 'a big', 'a small'], ['dog', 'cat', 'bird', 'rabbit']),
-                        createUnit('3-2_u3', 'Unit 3: Feelings', ['I', 'He', 'She', 'We'], ['am', 'is', 'are'], ['happy', 'sad', 'tall', 'short']),
-                        createUnit('3-2_u4', 'Unit 4: Actions', ['I', 'You', 'He', 'She'], ['can', 'cannot'], ['sing', 'dance', 'swim', 'draw'])
-                    ],
-                    '4-1': [
-                        createUnit('4-1_u1', 'Unit 1: Time', ['It', 'Look! It'], ['is'], ['seven o’clock', 'eight thirty', 'ten fifteen', 'twelve o’clock']),
-                        createUnit('4-1_u2', 'Unit 2: Daily Actions', ['I', 'He', 'She', 'They'], ['am', 'is', 'are'], ['reading', 'writing', 'sleeping', 'eating']),
-                        createUnit('4-1_u3', 'Unit 3: Places at Home', ['Dad', 'Mom', 'My sister'], ['is in the'], ['living room', 'bedroom', 'kitchen', 'bathroom']),
-                        createUnit('4-1_u4', 'Unit 4: Food & Drinks', ['I', 'We', 'They'], ['want', 'like'], ['apples', 'bananas', 'milk', 'juice'])
-                    ],
-                    '4-2': [
-                        createUnit('4-2_u1', 'Unit 1: Weather', ['It', 'Today'], ['is'], ['sunny', 'rainy', 'cloudy', 'windy']),
-                        createUnit('4-2_u2', 'Unit 2: Clothes', ['I', 'He', 'She'], ['am wearing', 'is wearing'], ['a T-shirt', 'a jacket', 'shorts', 'a dress']),
-                        createUnit('4-2_u3', 'Unit 3: Locations', ['The cat', 'My ball', 'The box'], ['is'], ['on the desk', 'under the chair', 'in the bag', 'by the door']),
-                        createUnit('4-2_u4', 'Unit 4: Numbers 20-50', ['There are', 'I have', 'We see'], ['twenty', 'thirty', 'forty', 'fifty'], ['stars', 'books', 'pencils', 'toys'])
-                    ],
-                    '5-1': [
-                        createUnit('5-1_u1', 'Unit 1: Days of the Week', ['Today', 'Tomorrow'], ['is'], ['Monday', 'Wednesday', 'Friday', 'Sunday']),
-                        createUnit('5-1_u2', 'Unit 2: School Subjects', ['I', 'He', 'She', 'We'], ['like', 'likes'], ['English', 'math', 'PE', 'music', 'art']),
-                        createUnit('5-1_u3', 'Unit 3: Food & Meals', ['I', 'He', 'She'], ['want', 'wants'], ['noodles', 'rice', 'pizza', 'a hamburger']),
-                        createUnit('5-1_u4', 'Unit 4: Feelings & Needs', ['I', 'He', 'She', 'They'], ['am', 'is', 'are'], ['hungry', 'thirsty', 'tired', 'excited'])
-                    ],
-                    '5-2': [
-                        createUnit('5-2_u1', 'Unit 1: Countries', ['I', 'He', 'She', 'They'], ['am from', 'is from', 'are from'], ['Taiwan', 'Japan', 'the USA', 'the UK']),
-                        createUnit('5-2_u2', 'Unit 2: Daily Routines', ['I', 'He', 'She'], ['get up', 'gets up', 'go to school', 'goes to bed'], ['at 6:30', 'at 7:00', 'at 8:15', 'at 9:30']),
-                        createUnit('5-2_u3', 'Unit 3: After School', ['I', 'He', 'She', 'We'], ['go', 'goes'], ['jogging', 'swimming', 'shopping', 'biking']),
-                        createUnit('5-2_u4', 'Unit 4: Pain & Sickness', ['I', 'He', 'She'], ['have', 'has'], ['a headache', 'a toothache', 'a fever', 'a cold'])
-                    ],
-                    '6-1': [
-                        createUnit('6-1_u1', 'Unit 1: Transportation', ['I', 'He', 'She', 'We'], ['go to school', 'goes to school'], ['by bus', 'by MRT', 'by bike', 'on foot']),
-                        createUnit('6-1_u2', 'Unit 2: Places in Town', ['I', 'He', 'She', 'They'], ['am going to', 'is going to', 'are going to'], ['the park', 'the library', 'the supermarket', 'the zoo']),
-                        createUnit('6-1_u3', 'Unit 3: Seasons & Weather', ['In spring', 'In summer', 'In fall', 'In winter'], ['it is'], ['warm and sunny', 'hot and rainy', 'cool and windy', 'cold']),
-                        createUnit('6-1_u4', 'Unit 4: Hobbies', ['I', 'He', 'She', 'We'], ['like', 'likes'], ['playing basketball', 'listening to music', 'watching TV', 'reading books'])
-                    ],
-                    '6-2': [
-                        createUnit('6-2_u1', 'Unit 1: Past Activities', ['I', 'He', 'She', 'We'], ['was', 'were'], ['at home', 'at the beach', 'in Taipei', 'at the museum']),
-                        createUnit('6-2_u2', 'Unit 2: Yesterday Actions', ['Yesterday I', 'Yesterday he', 'Yesterday she'], ['watched', 'played', 'visited', 'cleaned'], ['a movie', 'baseball', 'my grandma', 'my room']),
-                        createUnit('6-2_u3', 'Unit 3: Future Plans', ['I', 'He', 'She', 'We'], ['will', 'am going to', 'is going to'], ['take a trip', 'go camping', 'study English', 'visit friends']),
-                        createUnit('6-2_u4', 'Unit 4: Dream Jobs', ['I', 'He', 'She'], ['want to be', 'wants to be'], ['a teacher', 'a doctor', 'a singer', 'an artist'])
-                    ]
-                },
-                gallery: []
-            };
-        }
-
-        let appData = buildDefaultData();
+        let appData = null;
         let currentSemesterId = '3-1';
         let currentUnitIndex = 0;
         let activeTab = 0;
@@ -546,77 +503,9 @@
 
         function buildDefaultData() {
             return {
-                semesters: {
-                    '3-1': [
-                        createUnit('3-1_u1', 'U1', ['Hello!', 'Hi!', 'Good morning!'], ['I am', 'My name is', 'You are'], ['Amy', 'Tom', 'Dino', 'Owen']),
-                        createUnit('3-1_u2', 'U2', ['I', 'You', 'He', 'She'], ['am', 'is', 'are'], ['seven', 'eight', 'nine', 'ten']),
-                        createUnit('3-1_r1', 'R1', ['Hello!', 'I', 'You'], ['am', 'are', 'is'], ['Amy', 'seven', 'eight']),
-                        createUnit('3-1_u3', 'U3', ['It', 'This', 'That'], ['is', 'is not'], ['red', 'blue', 'yellow', 'green']),
-                        createUnit('3-1_u4', 'U4', ['It is', 'This is', 'Is it'], ['a', 'my', 'your'], ['book', 'pen', 'ruler', 'bag']),
-                        createUnit('3-1_r2', 'R2', ['It', 'This', 'That'], ['is', 'is a'], ['red pen', 'blue book', 'yellow bag'])
-                    ],
-                    '3-2': [
-                        createUnit('3-2_u1', 'U1', ['He', 'She', 'This'], ['is my', 'is your'], ['father', 'mother', 'brother', 'sister']),
-                        createUnit('3-2_u2', 'U2', ['Look! It is', 'I see', 'Is it'], ['a', 'a big', 'a small'], ['dog', 'cat', 'bird', 'rabbit']),
-                        createUnit('3-2_r1', 'R1', ['My brother', 'My sister', 'He', 'She'], ['sees', 'has', 'likes'], ['a dog', 'a cat', 'a rabbit']),
-                        createUnit('3-2_u3', 'U3', ['I', 'He', 'She', 'We'], ['am', 'is', 'are'], ['happy', 'sad', 'tall', 'short']),
-                        createUnit('3-2_u4', 'U4', ['I', 'You', 'He', 'She'], ['can', 'cannot'], ['sing', 'dance', 'swim', 'draw']),
-                        createUnit('3-2_r2', 'R2', ['He', 'She', 'I'], ['can', 'cannot'], ['sing and dance', 'swim', 'draw'])
-                    ],
-                    '4-1': [
-                        createUnit('4-1_u1', 'U1', ['It', 'Look! It'], ['is'], ['seven o’clock', 'eight thirty', 'ten fifteen', 'twelve o’clock']),
-                        createUnit('4-1_u2', 'U2', ['I', 'He', 'She', 'They'], ['am', 'is', 'are'], ['reading', 'writing', 'sleeping', 'eating']),
-                        createUnit('4-1_r1', 'R1', ['I', 'He', 'She'], ['am', 'is'], ['reading at 7:00', 'eating at 12:00', 'sleeping at 9:30']),
-                        createUnit('4-1_u3', 'U3', ['Dad', 'Mom', 'My sister'], ['is in the'], ['living room', 'bedroom', 'kitchen', 'bathroom']),
-                        createUnit('4-1_u4', 'U4', ['I', 'We', 'They'], ['want', 'like'], ['apples', 'bananas', 'milk', 'juice']),
-                        createUnit('4-1_r2', 'R2', ['Dad', 'Mom', 'He', 'She'], ['wants', 'likes'], ['apples in the kitchen', 'milk', 'juice'])
-                    ],
-                    '4-2': [
-                        createUnit('4-2_u1', 'U1', ['It', 'Today'], ['is'], ['sunny', 'rainy', 'cloudy', 'windy']),
-                        createUnit('4-2_u2', 'U2', ['I', 'He', 'She'], ['am wearing', 'is wearing'], ['a T-shirt', 'a jacket', 'shorts', 'a dress']),
-                        createUnit('4-2_r1', 'R1', ['It is sunny.', 'It is rainy.', 'Today'], ['I am wearing', 'he is wearing'], ['a T-shirt', 'a jacket', 'a dress']),
-                        createUnit('4-2_u3', 'U3', ['The cat', 'My ball', 'The box'], ['is'], ['on the desk', 'under the chair', 'in the bag', 'by the door']),
-                        createUnit('4-2_u4', 'U4', ['There are', 'I have', 'We see'], ['twenty', 'thirty', 'forty', 'fifty'], ['stars', 'books', 'pencils', 'toys']),
-                        createUnit('4-2_r2', 'R2', ['There are'], ['twenty books', 'thirty pencils', 'forty toys'], ['on the desk', 'under the chair', 'in the bag'])
-                    ],
-                    '5-1': [
-                        createUnit('5-1_u1', 'U1', ['Today', 'Tomorrow'], ['is'], ['Monday', 'Wednesday', 'Friday', 'Sunday']),
-                        createUnit('5-1_u2', 'U2', ['I', 'He', 'She', 'We'], ['like', 'likes'], ['English', 'math', 'PE', 'music', 'art']),
-                        createUnit('5-1_r1', 'R1', ['On Monday,', 'On Friday,', 'Today'], ['I like', 'he likes', 'she likes'], ['English', 'PE', 'music']),
-                        createUnit('5-1_u3', 'U3', ['I', 'He', 'She'], ['want', 'wants'], ['noodles', 'rice', 'pizza', 'a hamburger']),
-                        createUnit('5-1_u4', 'U4', ['I', 'He', 'She', 'They'], ['am', 'is', 'are'], ['hungry', 'thirsty', 'tired', 'excited']),
-                        createUnit('5-1_r2', 'R2', ['I am hungry.', 'He is hungry.', 'She is thirsty.'], ['I want', 'He wants', 'She wants'], ['noodles', 'pizza', 'juice'])
-                    ],
-                    '5-2': [
-                        createUnit('5-2_u1', 'U1', ['I', 'He', 'She', 'They'], ['am from', 'is from', 'are from'], ['Taiwan', 'Japan', 'the USA', 'the UK']),
-                        createUnit('5-2_u2', 'U2', ['I', 'He', 'She'], ['get up', 'gets up', 'go to school', 'goes to bed'], ['at 6:30', 'at 7:00', 'at 8:15', 'at 9:30']),
-                        createUnit('5-2_r1', 'R1', ['He is from Taiwan.', 'She is from Japan.', 'I'], ['get up', 'gets up'], ['at 6:30', 'at 7:00', 'at 7:30']),
-                        createUnit('5-2_u3', 'U3', ['I', 'He', 'She', 'We'], ['go', 'goes'], ['jogging', 'swimming', 'shopping', 'biking']),
-                        createUnit('5-2_u4', 'U4', ['I', 'He', 'She'], ['have', 'has'], ['a headache', 'a toothache', 'a fever', 'a cold']),
-                        createUnit('5-2_r2', 'R2', ['I', 'He', 'She'], ['have', 'has', 'cannot go'], ['a fever', 'a cold', 'swimming'])
-                    ],
-                    '6-1': [
-                        createUnit('6-1_u1', 'U1', ['I', 'He', 'She', 'We'], ['go to school', 'goes to school'], ['by bus', 'by MRT', 'by bike', 'on foot']),
-                        createUnit('6-1_u2', 'U2', ['I', 'He', 'She', 'They'], ['am going to', 'is going to', 'are going to'], ['the park', 'the library', 'the supermarket', 'the zoo']),
-                        createUnit('6-1_r1', 'R1', ['I', 'He', 'She'], ['am going to the park', 'is going to the zoo'], ['by bus', 'by MRT', 'by bike']),
-                        createUnit('6-1_u3', 'U3', ['In spring', 'In summer', 'In fall', 'In winter'], ['it is'], ['warm and sunny', 'hot and rainy', 'cool and windy', 'cold']),
-                        createUnit('6-1_u4', 'U4', ['I', 'He', 'She', 'We'], ['like', 'likes'], ['playing basketball', 'listening to music', 'watching TV', 'reading books']),
-                        createUnit('6-1_r2', 'R2', ['In summer,', 'In winter,', 'On weekends,'], ['I like', 'he likes', 'she likes'], ['playing basketball', 'reading books', 'watching TV'])
-                    ],
-                    '6-2': [
-                        createUnit('6-2_u1', 'U1', ['I', 'He', 'She', 'We'], ['was', 'were'], ['at home', 'at the beach', 'in Taipei', 'at the museum']),
-                        createUnit('6-2_u2', 'U2', ['Yesterday I', 'Yesterday he', 'Yesterday she'], ['watched', 'played', 'visited', 'cleaned'], ['a movie', 'baseball', 'my grandma', 'my room']),
-                        createUnit('6-2_r1', 'R1', ['Yesterday', 'Last Sunday'], ['I was at home and', 'he was at the park and'], ['watched a movie', 'played baseball', 'cleaned my room']),
-                        createUnit('6-2_u3', 'U3', ['I', 'He', 'She', 'We'], ['will', 'am going to', 'is going to'], ['take a trip', 'go camping', 'study English', 'visit friends']),
-                        createUnit('6-2_u4', 'U4', ['I', 'He', 'She'], ['want to be', 'wants to be'], ['a teacher', 'a doctor', 'a singer', 'an artist']),
-                        createUnit('6-2_r2', 'R2', ['I want to be a singer,', 'He wants to be a doctor,', 'She wants to be an artist,'], ['so I will', 'so he will', 'so she will'], ['study hard', 'practice every day', 'visit friends'])
-                    ]
-                },
-                gallery: []
-            };
-        }
-
+// ... existing code ... -->
         function getCurrentUnit() {
+            if (!appData) appData = buildDefaultData();
             const units = appData.semesters[currentSemesterId];
             if (!units || units.length === 0) {
                 appData.semesters[currentSemesterId] = buildDefaultData().semesters[currentSemesterId];
@@ -627,81 +516,10 @@
             }
             return appData.semesters[currentSemesterId][currentUnitIndex];
         }
-
-        // ==========================================
-        // 2. Sound Effects (Tone.js)
-        // ==========================================
-        let synth = null;
-        async function initAudio() {
-            if (!soundEnabled || typeof Tone === 'undefined') return;
-            try {
-                if (Tone.context.state !== 'running') {
-                    await Tone.start();
-                }
-                if (!synth) {
-                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
-                    synth.volume.value = -8;
-                }
-            } catch (e) {
-                console.warn('Audio init skipped:', e);
-            }
-        }
-
-        function playSound(type) {
-            if (!soundEnabled || typeof Tone === 'undefined') return;
-            try {
-                if (!synth) {
-                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
-                    synth.volume.value = -8;
-                }
-                const now = Tone.now();
-                if (type === 'tick') {
-                    synth.triggerAttackRelease('C5', '32n', now);
-                } else if (type === 'stop') {
-                    synth.triggerAttackRelease('G5', '16n', now);
-                } else if (type === 'pass') {
-                    synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
-                } else if (type === 'retry') {
-                    synth.triggerAttackRelease(['E4', 'C4'], '8n', now);
-                } else if (type === 'warning') {
-                    synth.triggerAttackRelease('A5', '32n', now);
-                } else if (type === 'timeup') {
-                    synth.triggerAttackRelease(['C4', 'G3', 'C3'], '4n', now);
-                }
-            } catch (e) {}
-        }
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            const icon = document.getElementById('soundIcon');
-            if (soundEnabled) {
-                icon.className = 'fa-solid fa-volume-high text-lg';
-                initAudio();
-            } else {
-                icon.className = 'fa-solid fa-volume-xmark text-lg text-rose-400';
-            }
-        }
-
-        // ==========================================
-        // 3. GitHub JSON & LocalStorage Persistence
-        // ==========================================
-        async function loadData() {
-            let loaded = false;
-            try {
-                const response = await fetch('./slot-data.json?t=' + Date.now());
-                if (response.ok) {
-                    const remoteData = await response.json();
-                    if (remoteData && remoteData.semesters) {
-                        appData = remoteData;
-                        if (!Array.isArray(appData.gallery)) appData.gallery = [];
-                        loaded = true;
-                    }
-                }
-            } catch (e) {}
-
+// ... existing code ... -->
             if (!loaded) {
                 try {
-                    const saved = localStorage.getItem('sentence_slot_efl_v3');
+                    const saved = localStorage.getItem('sentence_slot_efl_v4');
                     if (saved) {
                         const parsed = JSON.parse(saved);
                         if (parsed && parsed.semesters) {
@@ -712,6 +530,10 @@
                 } catch (e) {
                     console.error("Failed to load data:", e);
                 }
+            }
+
+            if (!appData) {
+                appData = buildDefaultData();
             }
 
             // Ensure all 8 semesters have the 6 standard units (U1, U2, R1, U3, U4, R2)
@@ -730,116 +552,30 @@
 
         function saveData() {
             try {
-                localStorage.setItem('sentence_slot_efl_v3', JSON.stringify(appData));
+                localStorage.setItem('sentence_slot_efl_v4', JSON.stringify(appData));
             } catch (e) {
                 showToast('Browser cache full! Download slot-data.json for GitHub.', 'warning');
             }
             updateGalleryCountUI();
         }
-
-        function exportDataForGitHub() {
-            const jsonStr = JSON.stringify(appData, null, 2);
-            const blob = new Blob([jsonStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'slot-data.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('Downloaded slot-data.json! Upload it to GitHub.', 'success');
+// ... existing code ... -->
+        function handleMainUnitChange(unitIdx) {
+            currentUnitIndex = parseInt(unitIdx, 10) || 0;
+            populateUnitDropdowns();
+            resetReelDisplayToReady();
         }
 
-        function importDataFromJson(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed && parsed.semesters) {
-                        appData = parsed;
-                        if (!Array.isArray(appData.gallery)) appData.gallery = [];
-                        currentSemesterId = '3-1';
-                        currentUnitIndex = 0;
-                        saveData();
-                        populateSemesterDropdowns();
-                        populateUnitDropdowns();
-                        if (activeTab === 'gallery') {
-                            renderGalleryPanel();
-                        } else {
-                            renderReelEditorPanel(activeTab);
-                        }
-                        showToast('Data imported!', 'success');
-                    } else {
-                        showToast('Invalid JSON format.', 'error');
-                    }
-                } catch (err) {
-                    showToast('Failed to read JSON file.', 'error');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        function updateGalleryCountUI() {
-            const el = document.getElementById('galleryCount');
-            if (el) el.textContent = appData.gallery.length;
-        }
-
-        // ==========================================
-        // 4. Semester & Unit Selection Controls
-        // ==========================================
-        function populateSemesterDropdowns() {
-            const optionsHTML = SEMESTERS_META.map(s =>
-                `<option value="${s.id}" ${s.id === currentSemesterId ? 'selected' : ''}>${s.label}</option>`
-            ).join('');
-
-            const mainSel = document.getElementById('mainSemesterSelect');
-            const modalSel = document.getElementById('modalSemesterSelect');
-            if (mainSel) mainSel.innerHTML = optionsHTML;
-            if (modalSel) modalSel.innerHTML = optionsHTML;
-        }
-
-        function populateUnitDropdowns() {
-            const units = appData.semesters[currentSemesterId] || [];
-            if (currentUnitIndex >= units.length) currentUnitIndex = 0;
-
-            const optionsHTML = units.map((u, idx) =>
-                `<option value="${idx}" ${idx === currentUnitIndex ? 'selected' : ''}>${escapeHTML(u.name)}</option>`
-            ).join('');
-
-            const mainUnitSel = document.getElementById('mainUnitSelect');
-            const modalUnitSel = document.getElementById('modalUnitSelect');
-            if (mainUnitSel) mainUnitSel.innerHTML = optionsHTML;
-            if (modalUnitSel) modalUnitSel.innerHTML = optionsHTML;
-        }
-
-        function resetReelDisplayToReady() {
-            stopTimer();
-            document.getElementById('passBtn').disabled = true;
-            document.getElementById('retryBtn').disabled = true;
-            for (let i = 0; i < 3; i++) {
-                document.getElementById(`reelContent${i}`).innerHTML = `
-                    <span class="text-4xl mb-2">❓</span>
-                    <span class="text-xl font-bold text-slate-400">Ready</span>
-                `;
-            }
-        }
-
-        function handleMainSemesterChange(semesterId) {
-            currentSemesterId = semesterId;
-            currentUnitIndex = 0;
+        function applyMainSelection() {
+            const semSel = document.getElementById('mainSemesterSelect');
+            const unitSel = document.getElementById('mainUnitSelect');
+            if (semSel) currentSemesterId = semSel.value;
+            if (unitSel) currentUnitIndex = parseInt(unitSel.value, 10) || 0;
             populateSemesterDropdowns();
             populateUnitDropdowns();
             resetReelDisplayToReady();
-        }
-
-        function handleMainUnitChange(unitIdx) {
-            currentUnitIndex = parseInt(unitIdx) || 0;
-            populateUnitDropdowns();
-            resetReelDisplayToReady();
+            const semObj = SEMESTERS_META.find(s => s.id === currentSemesterId);
+            const unitObj = getCurrentUnit();
+            showToast(`Switched to ${semObj ? semObj.label : currentSemesterId} - ${unitObj.name}`, 'success');
         }
 
         function handleModalSemesterChange(semesterId) {
@@ -854,7 +590,7 @@
         }
 
         function handleModalUnitChange(unitIdx) {
-            currentUnitIndex = parseInt(unitIdx) || 0;
+            currentUnitIndex = parseInt(unitIdx, 10) || 0;
             populateUnitDropdowns();
             resetReelDisplayToReady();
             if (typeof activeTab === 'number') {
@@ -862,534 +598,19 @@
             }
         }
 
-        // ==========================================
-        // 5. Fast Slot Machine Spin Logic
-        // ==========================================
-        function renderReelItemHTML(item, isSpinningState = false) {
-            if (!item) {
-                return `<span class="text-4xl mb-2">❓</span><span class="text-xl font-bold text-slate-400">Empty</span>`;
-            }
-            if (item.type === 'image') {
-                return `
-                    <div class="w-full h-full flex flex-col items-center justify-center overflow-hidden ${isSpinningState ? '' : 'stop-pop'}">
-                        <img src="${item.content}" alt="${item.label || 'Picture'}" class="max-h-36 sm:max-h-44 w-auto object-contain rounded-lg shadow-sm">
-                        ${item.label ? `<span class="mt-2 text-lg sm:text-xl font-black text-slate-800 bg-amber-100 px-3 py-0.5 rounded-full">${escapeHTML(item.label)}</span>` : ''}
-                    </div>
-                `;
-            } else {
-                const len = item.content.length;
-                let textSize = 'text-3xl sm:text-4xl';
-                if (len > 15) textSize = 'text-xl sm:text-2xl';
-                else if (len > 8) textSize = 'text-2xl sm:text-3xl';
-                return `
-                    <div class="w-full h-full flex items-center justify-center px-2 ${isSpinningState ? '' : 'stop-pop'}">
-                        <span class="${textSize} font-black text-slate-800 leading-tight break-words">${escapeHTML(item.content)}</span>
-                    </div>
-                `;
-            }
-        }
-
-        async function startSpin() {
-            if (isSpinning) return;
-
-            const currentUnit = getCurrentUnit();
-            for (let i = 0; i < 3; i++) {
-                if (!currentUnit.reels[i].items || currentUnit.reels[i].items.length === 0) {
-                    showToast(`Box ${i + 1} in "${currentUnit.name}" is empty!`, 'warning');
-                    openSettingsModal(i);
-                    return;
-                }
-            }
-
-            await initAudio();
-            stopTimer();
-            isSpinning = true;
-
-            const spinBtn = document.getElementById('spinBtn');
-            const passBtn = document.getElementById('passBtn');
-            const retryBtn = document.getElementById('retryBtn');
-            spinBtn.disabled = true;
-            passBtn.disabled = true;
-            retryBtn.disabled = true;
-
-            const stopDelays = [280, 480, 680];
-            const intervals = [];
-
-            for (let i = 0; i < 3; i++) {
-                const reelContent = document.getElementById(`reelContent${i}`);
-                reelContent.classList.add('spinning-blur');
-
-                intervals[i] = setInterval(() => {
-                    const items = currentUnit.reels[i].items;
-                    const randomItem = items[Math.floor(Math.random() * items.length)];
-                    reelContent.innerHTML = renderReelItemHTML(randomItem, true);
-                    if (i === 0) playSound('tick');
-                }, 45);
-
-                setTimeout(() => {
-                    clearInterval(intervals[i]);
-                    reelContent.classList.remove('spinning-blur');
-                    const items = currentUnit.reels[i].items;
-                    const finalItem = items[Math.floor(Math.random() * items.length)];
-                    reelContent.innerHTML = renderReelItemHTML(finalItem, false);
-                    playSound('stop');
-
-                    if (i === 2) {
-                        isSpinning = false;
-                        spinBtn.disabled = false;
-                        passBtn.disabled = false;
-                        retryBtn.disabled = false;
-                        startTimer();
-                    }
-                }, stopDelays[i]);
-            }
-        }
-
-        // ==========================================
-        // 6. Countdown Timer & Judging
-        // ==========================================
-        document.getElementById('timeSetting').addEventListener('change', (e) => {
-            let val = parseInt(e.target.value);
-            if (isNaN(val) || val < 3) val = 3;
-            if (val > 120) val = 120;
-            e.target.value = val;
-            if (!timerInterval) {
-                updateTimerDisplay(val);
-            }
-        });
-
-        function updateTimerDisplay(seconds) {
-            const display = document.getElementById('timerDisplay');
-            const box = document.getElementById('timerDisplayBox');
-            display.textContent = seconds;
-
-            if (seconds <= 0) {
-                display.className = 'text-3xl font-black text-rose-500 tabular-nums';
-                box.className = 'bg-rose-950/90 px-5 py-1.5 rounded-xl border-2 border-rose-500 flex items-center gap-2.5 min-w-[145px] justify-center animate-pulse';
-            } else if (seconds <= 5) {
-                display.className = 'text-3xl font-black text-amber-400 tabular-nums';
-                box.className = 'bg-amber-950/80 px-5 py-1.5 rounded-xl border border-amber-500 flex items-center gap-2.5 min-w-[145px] justify-center';
-            } else {
-                display.className = 'text-3xl font-black text-emerald-400 tabular-nums';
-                box.className = 'bg-slate-950 px-5 py-1.5 rounded-xl border border-slate-700 flex items-center gap-2.5 min-w-[145px] justify-center';
-            }
-        }
-
-        function startTimer() {
-            stopTimer();
-            const configuredSeconds = parseInt(document.getElementById('timeSetting').value) || 15;
-            timeLeft = configuredSeconds;
-            isTimerPaused = false;
-            updateTimerDisplay(timeLeft);
-
-            const pauseBtn = document.getElementById('pauseTimerBtn');
-            const pauseIcon = document.getElementById('pauseIcon');
-            pauseBtn.classList.remove('hidden');
-            pauseIcon.className = 'fa-solid fa-pause';
-
-            timerInterval = setInterval(() => {
-                if (isTimerPaused) return;
-                timeLeft--;
-                updateTimerDisplay(timeLeft);
-
-                if (timeLeft > 0 && timeLeft <= 5) {
-                    playSound('warning');
-                } else if (timeLeft <= 0) {
-                    stopTimer();
-                    playSound('timeup');
-                    showToast("Time's up!", 'warning');
-                }
-            }, 1000);
-        }
-
-        function stopTimer() {
-            if (timerInterval) {
-                clearInterval(timerInterval);
-                timerInterval = null;
-            }
-            document.getElementById('pauseTimerBtn').classList.add('hidden');
-        }
-
-        function togglePauseTimer() {
-            if (!timerInterval) return;
-            isTimerPaused = !isTimerPaused;
-            const pauseIcon = document.getElementById('pauseIcon');
-            pauseIcon.className = isTimerPaused ? 'fa-solid fa-play text-emerald-400' : 'fa-solid fa-pause';
-        }
-
-        function handleJudge(result) {
-            stopTimer();
-            document.getElementById('passBtn').disabled = true;
-            document.getElementById('retryBtn').disabled = true;
-
-            if (result === 'pass') {
-                scores.pass++;
-                document.getElementById('scorePass').textContent = scores.pass;
-                playSound('pass');
-                showToast('Great job! PASS +1 🎉', 'success');
-            } else {
-                scores.retry++;
-                document.getElementById('scoreRetry').textContent = scores.retry;
-                playSound('retry');
-                showToast('Nice try! Let’s try again! 💪', 'info');
-            }
-        }
-
-        function resetScore() {
-            scores = { pass: 0, retry: 0 };
-            document.getElementById('scorePass').textContent = '0';
-            document.getElementById('scoreRetry').textContent = '0';
-            showToast('Score reset!', 'info');
-        }
-
-        // ==========================================
-        // 7. Password Gate & Box Content Management
-        // ==========================================
-        function openSettingsModal(tabIndex = 0) {
-            stopTimer();
-            if (!isAdminUnlocked) {
-                pendingTabIndex = tabIndex;
-                const input = document.getElementById('adminPasswordInput');
-                input.value = '';
-                document.getElementById('passwordErrorMsg').textContent = '';
-                document.getElementById('passwordModal').classList.remove('hidden');
-                setTimeout(() => input.focus(), 50);
-                return;
-            }
-            populateSemesterDropdowns();
-            populateUnitDropdowns();
-            document.getElementById('settingsModal').classList.remove('hidden');
-            switchTab(tabIndex);
-        }
-
-        function closePasswordModal() {
-            document.getElementById('passwordModal').classList.add('hidden');
-        }
-
-        function verifyAdminPassword() {
-            const input = document.getElementById('adminPasswordInput');
-            const errorMsg = document.getElementById('passwordErrorMsg');
-            if (input.value === ADMIN_PASS) {
-                isAdminUnlocked = true;
-                closePasswordModal();
-                populateSemesterDropdowns();
-                populateUnitDropdowns();
-                document.getElementById('settingsModal').classList.remove('hidden');
-                switchTab(pendingTabIndex);
-            } else {
-                errorMsg.textContent = 'Incorrect password';
-                input.value = '';
-                input.focus();
-            }
-        }
-
-        function closeSettingsModal() {
-            document.getElementById('settingsModal').classList.add('hidden');
-            saveData();
-        }
-
-        function switchTab(tab) {
-            activeTab = tab;
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.className = 'tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition text-slate-600 hover:bg-white/50';
-            });
-
-            if (tab === 'gallery') {
-                const gBtn = document.getElementById('tabBtnGallery');
-                gBtn.className = 'tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition bg-white text-indigo-700 border-t border-x border-slate-200 flex items-center gap-1.5 ml-auto';
-                document.getElementById('reelEditorPanel').classList.add('hidden');
-                document.getElementById('galleryPanel').classList.remove('hidden');
-                renderGalleryPanel();
-            } else {
-                const tBtn = document.getElementById(`tabBtn${tab}`);
-                tBtn.className = 'tab-btn px-4 py-2.5 rounded-t-xl font-bold text-sm transition bg-white text-indigo-700 border-t border-x border-slate-200';
-                document.getElementById('galleryPanel').classList.add('hidden');
-                document.getElementById('reelEditorPanel').classList.remove('hidden');
-                renderReelEditorPanel(tab);
-            }
-        }
-
-        function renderReelEditorPanel(reelIndex) {
-            const currentUnit = getCurrentUnit();
-            const reel = currentUnit.reels[reelIndex];
-            document.getElementById('currentReelItemCount').textContent = reel.items.length;
-
-            const grid = document.getElementById('reelItemsGrid');
-            if (reel.items.length === 0) {
-                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-400 text-sm">No items in "${escapeHTML(currentUnit.name)}" Box ${reelIndex + 1}. Add words or pictures above!</div>`;
-                return;
-            }
-
-            grid.innerHTML = reel.items.map((item, idx) => {
-                if (item.type === 'image') {
-                    return `
-                        <div class="relative group bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex flex-col items-center justify-center h-32">
-                            <img src="${item.content}" class="max-h-20 w-auto object-contain rounded">
-                            ${item.label ? `<span class="text-xs font-bold text-slate-700 mt-1 truncate max-w-full">${escapeHTML(item.label)}</span>` : ''}
-                            <button type="button" onclick="removeReelItem(${reelIndex}, ${idx})" class="absolute -top-2 -right-2 bg-rose-500 hover:bg-rose-600 text-white w-6 h-6 rounded-full text-xs shadow flex items-center justify-center">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    `;
-                } else {
-                    return `
-                        <div class="relative group bg-indigo-50/60 border border-indigo-200 rounded-xl p-3 flex items-center justify-center text-center h-32">
-                            <span class="font-bold text-slate-800 text-base break-words">${escapeHTML(item.content)}</span>
-                            <button type="button" onclick="removeReelItem(${reelIndex}, ${idx})" class="absolute -top-2 -right-2 bg-rose-500 hover:bg-rose-600 text-white w-6 h-6 rounded-full text-xs shadow flex items-center justify-center">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    `;
-                }
-            }).join('');
-        }
-
-        function addTextItem() {
-            if (typeof activeTab !== 'number') return;
-            const input = document.getElementById('newTextItemInput');
-            const text = input.value.trim();
-            if (!text) return;
-
-            const currentUnit = getCurrentUnit();
-            currentUnit.reels[activeTab].items.push({
-                id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                type: 'text',
-                content: text
-            });
-            input.value = '';
-            saveData();
-            renderReelEditorPanel(activeTab);
-        }
-
-        function removeReelItem(reelIndex, itemIndex) {
-            const currentUnit = getCurrentUnit();
-            currentUnit.reels[reelIndex].items.splice(itemIndex, 1);
-            saveData();
-            renderReelEditorPanel(reelIndex);
-        }
-
-        function clearCurrentReelItems() {
-            if (typeof activeTab !== 'number') return;
-            const currentUnit = getCurrentUnit();
-            currentUnit.reels[activeTab].items = [];
-            saveData();
-            renderReelEditorPanel(activeTab);
-        }
-
-        // ==========================================
-        // 8. Image Compression & Gallery Management
-        // ==========================================
-        function compressImage(file, maxWidth = 360, quality = 0.8) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.src = event.target.result;
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        let width = img.width;
-                        let height = img.height;
-
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-                        resolve(canvas.toDataURL('image/webp', quality));
-                    };
-                    img.onerror = reject;
-                };
-                reader.onerror = reject;
-            });
-        }
-
-        async function handleImageUpload(event, autoAddToCurrentReel = false) {
-            const files = event.target.files;
-            if (!files || files.length === 0) return;
-
-            showToast('Uploading pictures...', 'info');
-            let addedCount = 0;
-            const currentUnit = getCurrentUnit();
-
-            for (const file of files) {
-                if (!file.type.startsWith('image/')) continue;
-                try {
-                    const compressedDataUrl = await compressImage(file);
-                    const defaultLabel = file.name.replace(/\.[^/.]+$/, "");
-                    const imgObj = {
-                        id: 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                        src: compressedDataUrl,
-                        label: defaultLabel
-                    };
-                    appData.gallery.unshift(imgObj);
-
-                    if (autoAddToCurrentReel && typeof activeTab === 'number') {
-                        currentUnit.reels[activeTab].items.push({
-                            id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                            type: 'image',
-                            content: imgObj.src,
-                            label: imgObj.label
-                        });
-                    }
-                    addedCount++;
-                } catch (err) {
-                    console.error('Image upload failed:', err);
-                }
-            }
-
-            event.target.value = '';
-            saveData();
-
-            if (activeTab === 'gallery') {
-                renderGalleryPanel();
-            } else if (typeof activeTab === 'number') {
-                renderReelEditorPanel(activeTab);
-            }
-
-            if (addedCount > 0) {
-                showToast(`Uploaded ${addedCount} picture(s)!`, 'success');
-            }
-        }
-
-        function renderGalleryPanel() {
-            const grid = document.getElementById('galleryGrid');
-            if (appData.gallery.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-2xl border-2 border-dashed border-slate-300 p-10 text-center text-slate-400">
-                        <i class="fa-regular fa-images text-4xl mb-3 block"></i>
-                        <p class="font-bold">No pictures yet</p>
-                        <p class="text-xs mt-1">Click "Upload Pictures" above to add your pictures</p>
-                    </div>
-                `;
-                return;
-            }
-
-            grid.innerHTML = appData.gallery.map((img, idx) => `
-                <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col justify-between relative group">
-                    <button type="button" onclick="deleteGalleryImage(${idx})" title="Delete Picture"
-                            class="absolute -top-2 -right-2 bg-rose-500 hover:bg-rose-600 text-white w-7 h-7 rounded-full text-xs shadow flex items-center justify-center z-10">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
-
-                    <div class="h-28 flex items-center justify-center bg-slate-50 rounded-xl overflow-hidden mb-2 p-1">
-                        <img src="${img.src}" class="max-h-full max-w-full object-contain">
-                    </div>
-
-                    <input type="text" value="${escapeHTML(img.label || '')}" placeholder="Word label (optional)"
-                           onchange="updateGalleryImageLabel(${idx}, this.value)"
-                           class="w-full text-xs border border-slate-200 rounded-lg px-2 py-1 mb-2 text-center font-bold text-slate-700 focus:outline-none focus:border-indigo-500">
-
-                    <div class="grid grid-cols-3 gap-1">
-                        <button type="button" onclick="addGalleryImageToReel(${idx}, 0)" class="bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 font-bold text-[11px] py-1.5 rounded-lg transition">
-                            +Box 1
-                        </button>
-                        <button type="button" onclick="addGalleryImageToReel(${idx}, 1)" class="bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 font-bold text-[11px] py-1.5 rounded-lg transition">
-                            +Box 2
-                        </button>
-                        <button type="button" onclick="addGalleryImageToReel(${idx}, 2)" class="bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-700 font-bold text-[11px] py-1.5 rounded-lg transition">
-                            +Box 3
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function updateGalleryImageLabel(galleryIndex, newLabel) {
-            appData.gallery[galleryIndex].label = newLabel.trim();
-            saveData();
-        }
-
-        function addGalleryImageToReel(galleryIndex, reelIndex) {
-            const img = appData.gallery[galleryIndex];
-            if (!img) return;
-
-            const currentUnit = getCurrentUnit();
-            currentUnit.reels[reelIndex].items.push({
-                id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                type: 'image',
-                content: img.src,
-                label: img.label || ''
-            });
-            saveData();
-            showToast(`Added to ${currentUnit.name} (Box ${reelIndex + 1})!`, 'success');
-        }
-
-        function deleteGalleryImage(galleryIndex) {
-            appData.gallery.splice(galleryIndex, 1);
-            saveData();
-            renderGalleryPanel();
-        }
-
-        function resetToDefaultData() {
-            appData = buildDefaultData();
-            currentSemesterId = '3-1';
-            currentUnitIndex = 0;
-            saveData();
+        function applyModalSelection() {
+            const semSel = document.getElementById('modalSemesterSelect');
+            const unitSel = document.getElementById('modalUnitSelect');
+            if (semSel) currentSemesterId = semSel.value;
+            if (unitSel) currentUnitIndex = parseInt(unitSel.value, 10) || 0;
             populateSemesterDropdowns();
             populateUnitDropdowns();
             resetReelDisplayToReady();
-            if (activeTab === 'gallery') {
-                renderGalleryPanel();
-            } else {
+            if (typeof activeTab === 'number') {
                 renderReelEditorPanel(activeTab);
             }
-            showToast('Reset to default Grade 3-1 ~ 6-2 units!', 'info');
+            const semObj = SEMESTERS_META.find(s => s.id === currentSemesterId);
+            const unitObj = getCurrentUnit();
+            showToast(`Editing ${semObj ? semObj.label : currentSemesterId} - ${unitObj.name}`, 'info');
         }
-
-        // ==========================================
-        // 9. Utilities & Initialization
-        // ==========================================
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str).replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag]));
-        }
-
-        let toastTimeout = null;
-        function showToast(message, type = 'info') {
-            const toast = document.getElementById('toastNotification');
-            const content = document.getElementById('toastContent');
-
-            let styleClass = 'bg-slate-900 text-white border-slate-700';
-            let iconHTML = '<i class="fa-solid fa-circle-info text-indigo-400"></i>';
-
-            if (type === 'success') {
-                styleClass = 'bg-emerald-900 text-emerald-100 border-emerald-500';
-                iconHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
-            } else if (type === 'warning') {
-                styleClass = 'bg-amber-900 text-amber-100 border-amber-500';
-                iconHTML = '<i class="fa-solid fa-triangle-exclamation text-amber-400"></i>';
-            } else if (type === 'error') {
-                styleClass = 'bg-rose-900 text-rose-100 border-rose-500';
-                iconHTML = '<i class="fa-solid fa-circle-xmark text-rose-400"></i>';
-            }
-
-            content.className = `px-6 py-3 rounded-2xl shadow-2xl font-bold text-base sm:text-lg flex items-center gap-3 border-2 ${styleClass}`;
-            content.innerHTML = `${iconHTML}<span>${escapeHTML(message)}</span>`;
-
-            toast.classList.remove('opacity-0', 'translate-y-4');
-            toast.classList.add('opacity-100', 'translate-y-0');
-
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100', 'translate-y-0');
-                toast.classList.add('opacity-0', 'translate-y-4');
-            }, 2500);
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            loadData();
-        });
-    </script>
-</body>
-</html>
+// ... existing code ... -->
